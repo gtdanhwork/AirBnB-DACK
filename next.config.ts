@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import path from "node:path"
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -14,6 +15,10 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },sassOptions: {
+    loadPaths: [
+      path.join(process.cwd(), "styles"),
+    ],
   },
 };
 

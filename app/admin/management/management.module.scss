@@ -1,0 +1,20 @@
+.page {
+  h1 {
+    margin: 0.5rem 0;
+  }
+}
+
+.eyebrow {
+  margin: 0;
+  color: #e11d48;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}

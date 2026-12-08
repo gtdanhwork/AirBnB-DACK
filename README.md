@@ -20,6 +20,21 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## API client
+
+The server-only fetch client in `services/api` uses the API URL from Swagger by default. Configure `CYBERSOFT_TOKEN_SECRET` in `.env.local`; optionally set `CYBERSOFT_API_URL` to override the base URL. The secret is attached as Swagger's required `tokenCybersoft` header and is never exposed to browser code.
+
+```ts
+import { apiClient } from "@/services/api";
+import type { PhongViewModel } from "@/types/dto";
+
+const rooms = await apiClient.get<PhongViewModel[]>("/api/phong-thue");
+```
+
+Non-2xx responses throw `ApiError`, which includes the HTTP status, response URL, and parsed response body. Request and response interceptors can be registered with `useRequestInterceptor` and `useResponseInterceptor`.
+
+Authentication is server-only: call `persistToken(token)` after a successful sign-in from a Server Action or Route Handler. The token is stored in a seven-day HttpOnly, SameSite=Lax cookie and automatically sent in Swagger's `token` header. `getSession()` returns `{ token }` or `null`; `logout()` clears the cookie. Swagger does not define a logout endpoint, so logout only clears the local session.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

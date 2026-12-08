@@ -1,6 +1,6 @@
 .container {
   display: grid;
-  min-height: 100vh;
+  flex: 1;
   place-items: center;
   padding: 2rem 1rem;
   background: #f9fafb;

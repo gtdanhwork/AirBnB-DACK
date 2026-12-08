@@ -33,7 +33,7 @@ const rooms = await apiClient.get<PhongViewModel[]>("/api/phong-thue");
 
 Non-2xx responses throw `ApiError`, which includes the HTTP status, response URL, and parsed response body. Request and response interceptors can be registered with `useRequestInterceptor` and `useResponseInterceptor`.
 
-Authentication is server-only: call `persistToken(token)` after a successful sign-in from a Server Action or Route Handler. The token is stored in a seven-day HttpOnly, SameSite=Lax cookie and automatically sent in Swagger's `token` header. `getSession()` returns `{ token }` or `null`; `logout()` clears the cookie. Swagger does not define a logout endpoint, so logout only clears the local session.
+The `/register` and `/login` forms validate in the browser and again in Server Actions. Registration submits to Swagger's `POST /api/auth/signup`; login submits to `POST /api/auth/signin`, stores the returned token in a seven-day HttpOnly, SameSite=Lax cookie, and redirects to `/`. The API client forwards that token in Swagger's `token` header. `getSession()` returns `{ token }` or `null`; `logout()` clears the cookie. Swagger does not define a logout endpoint, so logout only clears the local session.
 
 ## Learn More
 

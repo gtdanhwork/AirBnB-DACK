@@ -18,3 +18,10 @@ export interface CapNhatNguoiDung {
   gender?: boolean;
   role?: string;
 }
+
+export interface UserPersonalInfo {
+  name: string;
+  email: string;
+  phone: string;
+  avatar?: string;
+}

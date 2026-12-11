@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import type { DangNhapView, ThongTinNguoiDung } from "@/types/dto";
-import { ApiError, apiClient, persistToken } from "@/services/api";
+import { ApiError, apiClient, logout, persistToken } from "@/services/api";
 import type { AuthActionState } from "./auth.types";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -36,22 +36,43 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function getJwtToken(response: unknown): string | null {
+function getResponseRecords(response: unknown): Record<string, unknown>[] {
   if (!isRecord(response)) {
-    return null;
+    return [];
   }
 
-  const candidates = [response];
-  if (isRecord(response.content)) {
-    candidates.push(response.content);
-  }
-  if (isRecord(response.data)) {
-    candidates.push(response.data);
+  const records = [response];
+  for (const key of ["content", "data"]) {
+    const nested = response[key];
+    if (isRecord(nested)) {
+      records.push(nested);
+    }
   }
 
-  for (const candidate of candidates) {
-    if (typeof candidate.token === "string" && candidate.token.trim()) {
-      return candidate.token.trim();
+  for (const record of [...records]) {
+    if (isRecord(record.user)) {
+      records.push(record.user);
+    }
+  }
+
+  return records;
+}
+
+function getJwtToken(response: unknown): string | null {
+  for (const record of getResponseRecords(response)) {
+    if (typeof record.token === "string" && record.token.trim()) {
+      return record.token.trim();
+    }
+  }
+
+  return null;
+}
+
+function getUserId(response: unknown): number | null {
+  for (const record of getResponseRecords(response)) {
+    const id = Number(record.id);
+    if (Number.isSafeInteger(id) && id > 0) {
+      return id;
     }
   }
 
@@ -131,6 +152,18 @@ export async function loginAction(
     };
   }
 
-  await persistToken(token);
+  const userId = getUserId(response);
+  if (!userId) {
+    return {
+      error: "Sign-in succeeded, but the response did not include a user ID for your profile.",
+    };
+  }
+
+  await persistToken(token, userId);
+  redirect("/");
+}
+
+export async function logoutAction(): Promise<void> {
+  await logout();
   redirect("/");
 }

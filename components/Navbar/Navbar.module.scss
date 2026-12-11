@@ -119,11 +119,101 @@
   border: 1px solid #ddd;
   border-radius: 999px;
   color: #222;
+  cursor: pointer;
+  list-style: none;
   transition: box-shadow 150ms ease;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
 
   &:hover,
   &:focus-visible {
     box-shadow: 0 2px 6px rgb(0 0 0 / 18%);
+  }
+}
+
+.profileMenu {
+  position: relative;
+}
+
+.accountFallback {
+  width: 8.5rem;
+  height: 3rem;
+}
+
+.accountLabel {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.profileDropdown {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  z-index: 10;
+  display: grid;
+  width: 12rem;
+  padding: 0.4rem;
+  border: 1px solid #eee;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 14%);
+
+  a,
+  button {
+    display: block;
+    width: 100%;
+    padding: 0.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: #222;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+  }
+
+  a:hover,
+  button:hover,
+  a:focus-visible,
+  button:focus-visible {
+    background: #f7f7f7;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+.authLinks {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  a {
+    padding: 0.7rem 0.9rem;
+    border-radius: 999px;
+    color: #222;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  a:first-child:hover,
+  a:first-child:focus-visible {
+    background: #f7f7f7;
+  }
+
+  a:last-child {
+    background: #222;
+    color: #fff;
+  }
+
+  a:last-child:hover,
+  a:last-child:focus-visible {
+    background: #444;
   }
 }
 
@@ -299,6 +389,23 @@
   .account {
     gap: 0.4rem;
     padding: 0.35rem;
+  }
+
+  .accountFallback {
+    width: 4rem;
+    height: 2.5rem;
+  }
+
+  .accountLabel {
+    display: none;
+  }
+
+  .authLinks {
+    gap: 0;
+
+    a {
+      padding: 0.65rem 0.7rem;
+    }
   }
 
   .avatarIcon {

@@ -1,31 +1,85 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import {
+  ApiError,
+  getSession,
+  getUserBookingHistory,
+  getUserPersonalInfo,
+} from "@/services/api";
+import BookingHistory from "./_components/BookingHistory";
+import ProfileForm from "./_components/ProfileForm";
 import styles from "./profile.module.scss";
 
 export default function ProfilePage() {
   return (
     <main className={styles.page}>
-      <section aria-labelledby="profile-title" className={styles.card}>
-        <div aria-hidden="true" className={styles.avatar}>
-          G
-        </div>
-        <div>
-          <p className={styles.eyebrow}>Your account</p>
-          <h1 id="profile-title">Guest profile</h1>
-          <p>Manage your personal information and booking preferences.</p>
-        </div>
-        <dl className={styles.details}>
-          <div>
-            <dt>Name</dt>
-            <dd>Guest User</dd>
-          </div>
-          <div>
-            <dt>Email</dt>
-            <dd>guest@example.com</dd>
-          </div>
-        </dl>
-        <button className={styles.button} type="button">
-          Edit profile
-        </button>
-      </section>
+      <header className={styles.heading}>
+        <p className={styles.eyebrow}>Your account</p>
+        <h1>Profile</h1>
+        <p>Manage your personal details and how others can reach you.</p>
+      </header>
+      <Suspense fallback={<div aria-hidden="true" className={styles.loading} />}>
+        <ProfileDetails />
+      </Suspense>
     </main>
   );
+}
+
+async function ProfileDetails() {
+  const session = await getSession();
+  if (!session) {
+    redirect("/login");
+  }
+  if (!session.userId) {
+    return (
+      <p className={styles.error} role="alert">
+        Your session is missing profile details.{" "}
+        <Link href="/login">Sign in again</Link> to continue.
+      </p>
+    );
+  }
+
+  const [profileResult, bookingsResult] = await Promise.allSettled([
+    getUserPersonalInfo(session.userId),
+    getUserBookingHistory(session.userId),
+  ]);
+  const profile =
+    profileResult.status === "fulfilled"
+      ? profileResult.value
+      : undefined;
+  const profileError =
+    profileResult.status === "rejected"
+      ? getServiceError(profileResult.reason, "profile")
+      : undefined;
+  const bookings =
+    bookingsResult.status === "fulfilled" ? bookingsResult.value : undefined;
+  const bookingsError =
+    bookingsResult.status === "rejected"
+      ? getServiceError(bookingsResult.reason, "booking")
+      : undefined;
+
+  return (
+    <div className={styles.profileContent}>
+      {profile ? (
+        <ProfileForm profile={profile} />
+      ) : (
+        <p className={styles.error} role="alert">
+          {profileError}
+        </p>
+      )}
+      <BookingHistory bookings={bookings} error={bookingsError} />
+    </div>
+  );
+}
+
+function getServiceError(error: unknown, service: "profile" | "booking"): string {
+  if (error instanceof ApiError) {
+    return error.message;
+  }
+  if (error instanceof TypeError) {
+    return `Unable to connect to the ${service} service. Try again.`;
+  }
+
+  throw error;
 }

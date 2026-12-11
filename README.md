@@ -33,7 +33,9 @@ const rooms = await apiClient.get<PhongViewModel[]>("/api/phong-thue");
 
 Non-2xx responses throw `ApiError`, which includes the HTTP status, response URL, and parsed response body. Request and response interceptors can be registered with `useRequestInterceptor` and `useResponseInterceptor`.
 
-The `/register` and `/login` forms validate in the browser and again in Server Actions. Registration submits to Swagger's `POST /api/auth/signup`; login submits to `POST /api/auth/signin`, stores the returned token in a seven-day HttpOnly, SameSite=Lax cookie, and redirects to `/`. The API client forwards that token in Swagger's `token` header. `getSession()` returns `{ token }` or `null`; `logout()` clears the cookie. Swagger does not define a logout endpoint, so logout only clears the local session.
+The `/register` and `/login` forms validate in the browser and again in Server Actions. Registration submits to Swagger's `POST /api/auth/signup`; login submits to `POST /api/auth/signin`, stores the returned token and user ID in seven-day HttpOnly, SameSite=Lax cookies, and redirects to `/`. The user ID cookie is signed with `CYBERSOFT_TOKEN_SECRET`. The API client forwards the token in Swagger's `token` header. `getSession()` returns `{ token, userId? }` or `null`; `logout()` clears the local session cookies. Swagger does not define a logout endpoint, so logout only clears the local session.
+
+The `/profile` page fetches the signed-in user's details with `GET /api/users/{id}` and updates name, email, and phone with `PUT /api/users/{id}`. Booked rooms load from `GET /api/dat-phong/lay-theo-nguoi-dung/{MaNguoiDung}` and include room details from `GET /api/phong-thue/{id}`. Profile pictures upload through `POST /api/users/upload-avatar` as multipart `formFile`; the API client supplies the session `token` and server-only `tokenCybersoft` headers. Avatar uploads are limited to 4 MB.
 
 ## Learn More
 

@@ -7,6 +7,7 @@ export type {
   ApiResponseInterceptor,
 } from "./api-client";
 export { ApiError } from "./api-error";
+export { getUserBookingHistory } from "./bookings";
 export {
   getAuthToken,
   getSession,
@@ -14,3 +15,8 @@ export {
   persistToken,
 } from "./auth-session";
 export type { AuthSession } from "./auth-session";
+export {
+  getUserPersonalInfo,
+  updateUserPersonalInfo,
+  uploadUserAvatar,
+} from "./users";

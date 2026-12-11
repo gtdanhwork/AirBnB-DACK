@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import NavbarAccount from "./NavbarAccount";
 import styles from "./Navbar.module.scss";
 
 const categories = [
@@ -59,30 +61,11 @@ export default function Navbar() {
               <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
             </svg>
           </span>
-          <Link
-            aria-label="Open your account"
-            className={styles.account}
-            href="/login"
+          <Suspense
+            fallback={<div aria-hidden="true" className={styles.accountFallback} />}
           >
-            <svg
-              aria-hidden="true"
-              className={styles.menuIcon}
-              fill="none"
-              viewBox="0 0 20 20"
-            >
-              <path d="M3 5h14M3 10h14M3 15h14" />
-            </svg>
-            <svg
-              aria-hidden="true"
-              className={styles.avatarIcon}
-              fill="none"
-              viewBox="0 0 32 32"
-            >
-              <circle cx="16" cy="16" r="14" />
-              <circle cx="16" cy="12" r="5" />
-              <path d="M7.5 26a9 9 0 0 1 17 0" />
-            </svg>
-          </Link>
+            <NavbarAccount />
+          </Suspense>
         </div>
       </div>
 

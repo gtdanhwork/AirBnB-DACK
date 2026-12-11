@@ -9,6 +9,19 @@ export type {
 export { ApiError } from "./api-error";
 export { getUserBookingHistory } from "./bookings";
 export {
+  createLocation,
+  deleteLocation,
+  getLocations,
+  updateLocation,
+} from "./locations";
+export {
+  createAdminUser,
+  deleteAdminUser,
+  getAdminUsers,
+  getUserRole,
+  updateAdminUser,
+} from "./users";
+export {
   getAuthToken,
   getSession,
   logout,

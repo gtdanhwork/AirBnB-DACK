@@ -18,3 +18,11 @@
   gap: 1rem;
   margin-top: 2rem;
 }
+
+.loading {
+  grid-column: 1 / -1;
+  min-height: 18rem;
+  border: 1px solid #eee;
+  border-radius: 0.75rem;
+  background: #fff;
+}

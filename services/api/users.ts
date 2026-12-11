@@ -1,7 +1,15 @@
 import "server-only";
 
-import type { CapNhatNguoiDung, UserPersonalInfo } from "@/types/dto";
+import type {
+  AdminUser,
+  CapNhatNguoiDung,
+  CreateAdminUserInput,
+  PaginatedResult,
+  ThongTinNguoiDung,
+  UserPersonalInfo,
+} from "@/types/dto";
 import { apiClient } from "./api-client";
+import { parsePaginatedResponse } from "./pagination";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -83,6 +91,97 @@ function unwrapUser(response: unknown): Record<string, unknown> {
   }
 
   return value;
+}
+
+function parseAdminUser(value: unknown): AdminUser {
+  if (
+    !isRecord(value) ||
+    typeof value.name !== "string" ||
+    typeof value.email !== "string"
+  ) {
+    throw new Error("The user service returned an invalid user record.");
+  }
+
+  const id = Number(value.id);
+  if (!Number.isSafeInteger(id) || id < 1) {
+    throw new Error("The user service returned an invalid user ID.");
+  }
+
+  return {
+    id,
+    name: value.name,
+    email: value.email,
+    phone: typeof value.phone === "string" ? value.phone : "",
+    role: typeof value.role === "string" && value.role.trim()
+      ? value.role.trim()
+      : "USER",
+    birthday: typeof value.birthday === "string" ? value.birthday : "",
+    gender: typeof value.gender === "boolean" ? value.gender : undefined,
+  };
+}
+
+export async function getAdminUsers(
+  pageIndex: number,
+  pageSize: number,
+  keyword = "",
+): Promise<PaginatedResult<AdminUser>> {
+  const response = await apiClient.get<unknown>(
+    "/api/users/phan-trang-tim-kiem",
+    {
+      params: { pageIndex, pageSize, keyword: keyword || undefined },
+    },
+  );
+  return parsePaginatedResponse(
+    response,
+    pageIndex,
+    pageSize,
+    parseAdminUser,
+  );
+}
+
+export async function getUserRole(
+  userId: number,
+  sessionToken?: string,
+): Promise<string> {
+  const response = await apiClient.get<unknown>(`/api/users/${userId}`, {
+    headers: sessionToken ? { token: sessionToken } : undefined,
+  });
+  const user = unwrapUser(response);
+  return typeof user.role === "string" ? user.role.trim() : "";
+}
+
+export async function createAdminUser(
+  user: CreateAdminUserInput,
+): Promise<void> {
+  await apiClient.post<unknown, ThongTinNguoiDung>(
+    "/api/users",
+    user,
+  );
+}
+
+export async function updateAdminUser(
+  user: AdminUser,
+): Promise<void> {
+  const update: CapNhatNguoiDung = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    birthday: user.birthday,
+    gender: user.gender,
+    role: user.role,
+  };
+
+  await apiClient.put<unknown, CapNhatNguoiDung>(
+    `/api/users/${user.id}`,
+    update,
+  );
+}
+
+export async function deleteAdminUser(userId: number): Promise<void> {
+  await apiClient.delete<unknown>("/api/users", {
+    params: { id: userId },
+  });
 }
 
 export async function getUserPersonalInfo(

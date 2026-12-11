@@ -1,29 +1,18 @@
 import "server-only";
 
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-
-const AUTH_TOKEN_COOKIE = "airbnb_session";
-const AUTH_USER_ID_COOKIE = "airbnb_user_id";
-const AUTH_USER_ID_SIGNATURE_COOKIE = "airbnb_user_id_signature";
+import {
+  AUTH_TOKEN_COOKIE,
+  AUTH_USER_ID_COOKIE,
+  AUTH_USER_ID_SIGNATURE_COOKIE,
+  getUserIdSignature,
+  getVerifiedUserId,
+} from "./auth-cookie";
 const AUTH_TOKEN_MAX_AGE = 60 * 60 * 24 * 7;
 
 export interface AuthSession {
   token: string;
   userId?: number;
-}
-
-function getUserIdSignature(userId: number): string {
-  const secret = process.env.CYBERSOFT_TOKEN_SECRET?.trim();
-  if (!secret) {
-    throw new Error(
-      "CYBERSOFT_TOKEN_SECRET must be configured to persist the authenticated session.",
-    );
-  }
-
-  return createHmac("sha256", secret)
-    .update(`${AUTH_USER_ID_COOKIE}:${userId}`)
-    .digest("base64url");
 }
 
 export async function persistToken(
@@ -69,19 +58,11 @@ export async function getSession(): Promise<AuthSession | null> {
 
   const rawUserId = cookieStore.get(AUTH_USER_ID_COOKIE)?.value;
   const signature = cookieStore.get(AUTH_USER_ID_SIGNATURE_COOKIE)?.value;
-  const userId = rawUserId ? Number(rawUserId) : undefined;
-  let validUserId = false;
-
-  if (userId && Number.isSafeInteger(userId) && userId > 0 && signature) {
-    const expected = Buffer.from(getUserIdSignature(userId));
-    const actual = Buffer.from(signature);
-    validUserId =
-      actual.length === expected.length && timingSafeEqual(actual, expected);
-  }
+  const userId = getVerifiedUserId(rawUserId, signature);
 
   return {
     token,
-    ...(validUserId ? { userId } : {}),
+    ...(userId ? { userId } : {}),
   };
 }
 

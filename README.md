@@ -37,6 +37,10 @@ The `/register` and `/login` forms validate in the browser and again in Server A
 
 The `/profile` page fetches the signed-in user's details with `GET /api/users/{id}` and updates name, email, and phone with `PUT /api/users/{id}`. Booked rooms load from `GET /api/dat-phong/lay-theo-nguoi-dung/{MaNguoiDung}` and include room details from `GET /api/phong-thue/{id}`. Profile pictures upload through `POST /api/users/upload-avatar` as multipart `formFile`; the API client supplies the session `token` and server-only `tokenCybersoft` headers. Avatar uploads are limited to 4 MB.
 
+The `/admin/users` page requires an authenticated user whose API role is `ADMIN`. It lists users from `GET /api/users/phan-trang-tim-kiem` with page sizes of 10, 25, or 50, creates accounts with `POST /api/users`, updates accounts with `PUT /api/users/{id}`, and deletes with `DELETE /api/users?id={id}`. Mutating server actions re-check the administrator role.
+
+The `/admin/management` locations tab also requires the `ADMIN` role. It reads locations from `GET /api/vi-tri/phan-trang-tim-kiem` with page sizes of 10, 25, or 50, creates with `POST /api/vi-tri`, updates with `PUT /api/vi-tri/{id}`, and deletes with `DELETE /api/vi-tri/{id}`.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

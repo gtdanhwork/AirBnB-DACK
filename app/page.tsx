@@ -1,9 +1,12 @@
-import Image from "next/image";
+import HeroBanner from '@/components/HeroBanner/HeroBanner';
+import Navbar from '@/components/Navbar/Navbar';
 
 export default function Home() {
-  return (
-    <div>
-      Hello World
-    </div>
-  );
+     return (
+          <div>
+               <Navbar />
+               <HeroBanner />
+               
+          </div>
+     );
 }

@@ -13,14 +13,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "airbnb-dack | Find a place to stay",
-  description: "Explore stays and find a place to feel at home.",
+  title: "airbnb-dack | Tìm chỗ nghỉ lý tưởng",
+  description: "Khám phá điểm đến và tìm chỗ nghỉ phù hợp với bạn.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="vi"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>

@@ -9,15 +9,15 @@ export default async function NavbarAccount() {
   if (!session) {
     return (
       <div className={styles.authLinks}>
-        <Link href="/login">Log in</Link>
-        <Link href="/register">Sign up</Link>
+        <Link href="/login">Đăng nhập</Link>
+        <Link href="/register">Đăng ký</Link>
       </div>
     );
   }
 
   return (
     <details className={styles.profileMenu}>
-      <summary aria-label="Open profile menu" className={styles.account}>
+      <summary aria-label="Mở menu tài khoản" className={styles.account}>
         <svg
           aria-hidden="true"
           className={styles.menuIcon}
@@ -36,12 +36,12 @@ export default async function NavbarAccount() {
           <circle cx="16" cy="12" r="5" />
           <path d="M7.5 26a9 9 0 0 1 17 0" />
         </svg>
-        <span className={styles.accountLabel}>Account</span>
+        <span className={styles.accountLabel}>Tài khoản</span>
       </summary>
       <div className={styles.profileDropdown}>
-        <Link href="/profile">Your profile</Link>
+        <Link href="/profile">Hồ sơ cá nhân</Link>
         <form action={logoutAction}>
-          <button type="submit">Log out</button>
+          <button type="submit">Đăng xuất</button>
         </form>
       </div>
     </details>

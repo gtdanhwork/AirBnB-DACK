@@ -7,7 +7,7 @@ import styles from "../auth.module.scss";
 
 const INITIAL_STATE: AuthActionState = {};
 
-export default function LoginForm() {
+export default function LoginForm({ returnTo }: { returnTo: string }) {
   const [state, formAction, isPending] = useActionState(
     loginAction,
     INITIAL_STATE,
@@ -15,6 +15,7 @@ export default function LoginForm() {
 
   return (
     <form action={formAction} className={styles.form}>
+      <input name="returnTo" type="hidden" value={returnTo} />
       <label>
         Email
         <input

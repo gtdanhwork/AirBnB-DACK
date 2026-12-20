@@ -7,6 +7,14 @@ export interface DatPhongViewModel {
   maNguoiDung?: number;
 }
 
+export interface CreateBookingInput {
+  maPhong: number;
+  ngayDen: string;
+  ngayDi: string;
+  soLuongKhach: number;
+  maNguoiDung: number;
+}
+
 export interface BookingHistoryItem {
   bookingId?: number;
   roomId: number;

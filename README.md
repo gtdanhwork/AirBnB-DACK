@@ -37,9 +37,15 @@ The `/register` and `/login` forms validate in the browser and again in Server A
 
 The `/profile` page fetches the signed-in user's details with `GET /api/users/{id}` and updates name, email, and phone with `PUT /api/users/{id}`. Booked rooms load from `GET /api/dat-phong/lay-theo-nguoi-dung/{MaNguoiDung}` and include room details from `GET /api/phong-thue/{id}`. Profile pictures upload through `POST /api/users/upload-avatar` as multipart `formFile`; the API client supplies the session `token` and server-only `tokenCybersoft` headers. Avatar uploads are limited to 4 MB.
 
+The `/rooms/{id}` booking form calculates the stay total from the selected dates and room rate. Submissions are validated on the server against the signed-in user's session and current room capacity, then sent to Swagger's `POST /api/dat-phong`.
+
 The `/admin/users` page requires an authenticated user whose API role is `ADMIN`. It lists users from `GET /api/users/phan-trang-tim-kiem` with page sizes of 10, 25, or 50, creates accounts with `POST /api/users`, updates accounts with `PUT /api/users/{id}`, and deletes with `DELETE /api/users?id={id}`. Mutating server actions re-check the administrator role.
 
 The `/admin/management` locations tab also requires the `ADMIN` role. It reads locations from `GET /api/vi-tri/phan-trang-tim-kiem` with page sizes of 10, 25, or 50, creates with `POST /api/vi-tri`, updates with `PUT /api/vi-tri/{id}`, and deletes with `DELETE /api/vi-tri/{id}`.
+
+The `/rooms` page reads rooms from `GET /api/phong-thue/phan-trang-tim-kiem` and supports 12, 24, or 48 rooms per page, keyword search, and numbered previous/next navigation. Its location, nightly price range, and guest-count filters synchronize with URL query parameters. Destination/price/guest filters use the available room list or location endpoint and are filtered and paged on the server because Swagger exposes no matching filter parameters. Room-card ratings are averaged from `GET /api/binh-luan/lay-binh-luan-theo-phong/{MaPhong}`. Room-card images are URL-validated and fall back to a dummy image if the URL is invalid or the image fails to load.
+
+The `/rooms/{id}` detail page loads a room from `GET /api/phong-thue/{id}`, shows its photo, description, capacity, bedroom/bathroom counts, and reported amenities. Reviews load from `GET /api/binh-luan/lay-binh-luan-theo-phong/{MaPhong}`; verified reviewers can submit one rating and comment through `POST /api/binh-luan` after a completed stay. The room API currently provides one image URL per room, so the responsive gallery displays that available image and uses the room-image fallback for invalid or unavailable images.
 
 ## Learn More
 

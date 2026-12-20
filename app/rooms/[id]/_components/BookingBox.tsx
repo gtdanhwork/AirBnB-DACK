@@ -1,31 +1,104 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { reserveRoomAction } from "../actions";
+import type { BookingActionState } from "../booking.types";
+import { getStayNights, getTodayDate } from "../booking-utils";
 import styles from "./BookingBox.module.scss";
 
-export default function BookingBox() {
+const initialState: BookingActionState = {};
+
+export default function BookingBox({
+  roomId,
+  pricePerNight,
+  maxGuests,
+}: {
+  roomId: number;
+  pricePerNight: number;
+  maxGuests: number;
+}) {
+  const [arrivalDate, setArrivalDate] = useState("");
+  const [departureDate, setDepartureDate] = useState("");
+  const [state, formAction, isPending] = useActionState(
+    reserveRoomAction.bind(null, roomId),
+    initialState,
+  );
+  const nights = getStayNights(arrivalDate, departureDate);
+  const formattedPrice = formatCurrency(pricePerNight);
+
   return (
-    <aside aria-label="Booking details" className={styles.box}>
+    <aside aria-label="Thông tin đặt phòng" className={styles.box}>
       <p className={styles.price}>
-        <strong>$95</strong> night
+        <strong>{formattedPrice}</strong> / đêm
       </p>
-      <form className={styles.form}>
+      <form action={formAction} className={styles.form}>
         <label>
-          Check-in
-          <input name="check-in" required type="date" />
+          Nhận phòng
+          <input
+            aria-label="Ngày nhận phòng"
+            min={getTodayDate()}
+            name="ngayDen"
+            onChange={(event) => setArrivalDate(event.target.value)}
+            required
+            type="date"
+            value={arrivalDate}
+          />
         </label>
         <label>
-          Check-out
-          <input name="check-out" required type="date" />
+          Trả phòng
+          <input
+            aria-label="Ngày trả phòng"
+            min={arrivalDate || getTodayDate()}
+            name="ngayDi"
+            onChange={(event) => setDepartureDate(event.target.value)}
+            required
+            type="date"
+            value={departureDate}
+          />
         </label>
         <label>
-          Guests
-          <select defaultValue="2" name="guests">
-            <option value="1">1 guest</option>
-            <option value="2">2 guests</option>
-            <option value="3">3 guests</option>
-            <option value="4">4 guests</option>
+          Khách
+          <select defaultValue="1" name="soLuongKhach">
+            {Array.from(
+              { length: Math.min(Math.max(maxGuests, 1), 16) },
+              (_, index) => index + 1,
+            ).map((count) => (
+              <option key={count} value={count}>
+                {count} khách
+              </option>
+            ))}
           </select>
         </label>
-        <button type="submit">Reserve</button>
+
+        <div aria-live="polite" className={styles.total}>
+          <span>
+            {nights === null
+              ? "Tổng tiền"
+              : `${formattedPrice} × ${nights} đêm`}
+          </span>
+          <strong>
+            {nights === null ? "Chọn ngày" : formatCurrency(pricePerNight * nights)}
+          </strong>
+        </div>
+
+        {state.error && (
+          <p className={styles.error} role="alert">
+            {state.error}
+          </p>
+        )}
+
+        <button disabled={isPending} type="submit">
+          {isPending ? "Đang gửi yêu cầu..." : "Đặt phòng"}
+        </button>
       </form>
     </aside>
   );
+}
+
+function formatCurrency(amount: number): string {
+  return new Intl.NumberFormat("en-US", {
+    currency: "USD",
+    maximumFractionDigits: 0,
+    style: "currency",
+  }).format(amount);
 }

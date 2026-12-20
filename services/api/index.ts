@@ -7,7 +7,13 @@ export type {
   ApiResponseInterceptor,
 } from "./api-client";
 export { ApiError } from "./api-error";
-export { getUserBookingHistory } from "./bookings";
+export { createRoomComment, getRoomComments, getRoomRating } from "./comments";
+export {
+  createRoomBooking,
+  getUserBookingHistory,
+  hasCompletedRoomBooking,
+} from "./bookings";
+export { getFeaturedRooms, getRoomById, getRooms } from "./rooms";
 export {
   createLocation,
   deleteLocation,

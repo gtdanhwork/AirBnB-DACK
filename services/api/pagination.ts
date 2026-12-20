@@ -55,7 +55,15 @@ export function parsePaginatedResponse<T>(
     }
 
     records.push(value);
-    for (const key of ["data", "items", "records", "content", "users", "locations"]) {
+    for (const key of [
+      "data",
+      "items",
+      "records",
+      "content",
+      "users",
+      "locations",
+      "rooms",
+    ]) {
       if (Array.isArray(value[key])) {
         items = value[key];
         break;

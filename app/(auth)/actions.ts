@@ -32,6 +32,15 @@ function getApiErrorState(error: unknown): AuthActionState {
   throw error;
 }
 
+function getSafeReturnPath(value: string): string | null {
+  const match = /^\/rooms\/([1-9]\d*)$/.exec(value);
+  if (!match || !Number.isSafeInteger(Number(match[1]))) {
+    return null;
+  }
+
+  return `/rooms/${Number(match[1])}`;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -125,6 +134,7 @@ export async function loginAction(
 ): Promise<AuthActionState> {
   const email = getField(formData, "email");
   const password = getField(formData, "password", false);
+  const returnTo = getField(formData, "returnTo");
 
   if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
     return { error: "Enter a valid email address." };
@@ -160,7 +170,7 @@ export async function loginAction(
   }
 
   await persistToken(token, userId);
-  redirect("/");
+  redirect(getSafeReturnPath(returnTo) ?? "/");
 }
 
 export async function logoutAction(): Promise<void> {

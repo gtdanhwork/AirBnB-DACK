@@ -19,3 +19,19 @@ export interface PhongViewModel {
   maViTri?: number;
   hinhAnh?: string;
 }
+
+export interface RoomDetail extends PhongViewModel {
+  id: number;
+  tenPhong: string;
+  giaTien: number;
+}
+
+export interface RoomListing {
+  id: number;
+  tenPhong: string;
+  giaTien: number;
+  khach?: number;
+  maViTri?: number;
+  hinhAnh?: string;
+  rating?: number;
+}

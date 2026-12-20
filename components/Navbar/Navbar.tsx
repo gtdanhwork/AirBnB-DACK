@@ -4,16 +4,16 @@ import NavbarAccount from "./NavbarAccount";
 import styles from "./Navbar.module.scss";
 
 const categories = [
-  { href: "/rooms", label: "Stays" },
-  { href: "/rooms?category=experiences", label: "Experiences" },
-  { href: "/rooms?category=online-experiences", label: "Online experiences" },
+  { href: "/rooms", label: "Nơi ở" },
+  { href: "/rooms?category=experiences", label: "Trải nghiệm" },
+  { href: "/rooms?category=online-experiences", label: "Trải nghiệm trực tuyến" },
 ];
 
 export default function Navbar() {
   return (
     <header className={styles.header}>
       <div className={styles.topRow}>
-        <Link aria-label="airbnb home" className={styles.brand} href="/">
+        <Link aria-label="Trang chủ Airbnb" className={styles.brand} href="/">
           <svg
             aria-hidden="true"
             className={styles.brandIcon}
@@ -38,7 +38,7 @@ export default function Navbar() {
           <span>airbnb</span>
         </Link>
 
-        <nav aria-label="Explore" className={styles.categories}>
+        <nav aria-label="Khám phá" className={styles.categories}>
           {categories.map((category, index) => (
             <Link
               aria-current={index === 0 ? "page" : undefined}
@@ -53,9 +53,9 @@ export default function Navbar() {
 
         <div className={styles.actions}>
           <Link className={styles.hostLink} href="/profile">
-            Your profile
+            Hồ sơ của bạn
           </Link>
-          <span aria-label="Language and region: English" className={styles.language}>
+          <span aria-label="Ngôn ngữ và khu vực: Tiếng Việt" className={styles.language}>
             <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="9" />
               <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
@@ -72,33 +72,33 @@ export default function Navbar() {
       <div className={styles.searchRow}>
         <form action="/rooms" className={styles.searchBar} method="get">
           <label className={styles.destination}>
-            <span>Where</span>
+            <span>Địa điểm</span>
             <input
               autoComplete="off"
               name="location"
-              placeholder="Search destinations"
+              placeholder="Bạn sắp đi đâu?"
               type="search"
             />
           </label>
           <label className={styles.dateField}>
-            <span>Check in</span>
-            <input aria-label="Check in" name="checkIn" type="date" />
+            <span>Nhận phòng</span>
+            <input aria-label="Ngày nhận phòng" name="checkIn" type="date" />
           </label>
           <label className={styles.dateField}>
-            <span>Check out</span>
-            <input aria-label="Check out" name="checkOut" type="date" />
+            <span>Trả phòng</span>
+            <input aria-label="Ngày trả phòng" name="checkOut" type="date" />
           </label>
           <label className={styles.guests}>
-            <span>Who</span>
-            <select aria-label="Guests" defaultValue="1" name="guests">
-              <option value="1">1 guest</option>
-              <option value="2">2 guests</option>
-              <option value="3">3 guests</option>
-              <option value="4">4 guests</option>
-              <option value="5">5+ guests</option>
+            <span>Khách</span>
+            <select aria-label="Số lượng khách" defaultValue="1" name="guests">
+              <option value="1">1 khách</option>
+              <option value="2">2 khách</option>
+              <option value="3">3 khách</option>
+              <option value="4">4 khách</option>
+              <option value="5">5+ khách</option>
             </select>
           </label>
-          <button aria-label="Search stays" className={styles.searchButton}>
+          <button aria-label="Tìm chỗ nghỉ" className={styles.searchButton}>
             <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
               <circle cx="10.8" cy="10.8" r="6.8" />
               <path d="m16 16 4 4" />

@@ -1,6 +1,10 @@
 import "server-only";
 
-import type { BookingHistoryItem, DatPhongViewModel } from "@/types/dto";
+import type {
+  BookingHistoryItem,
+  CreateBookingInput,
+  DatPhongViewModel,
+} from "@/types/dto";
 import { apiClient } from "./api-client";
 import { ApiError } from "./api-error";
 
@@ -137,13 +141,47 @@ function getRoomFailureMessage(error: unknown): string {
   throw error;
 }
 
-export async function getUserBookingHistory(
-  userId: number,
-): Promise<BookingHistoryItem[]> {
+async function getBookingsForUser(userId: number): Promise<ParsedBooking[]> {
+  if (!isPositiveInteger(userId)) {
+    throw new Error("A valid user ID is required.");
+  }
+
   const response = await apiClient.get<unknown>(
     `/api/dat-phong/lay-theo-nguoi-dung/${userId}`,
   );
-  const bookings = unwrapArray(response).map(parseBooking);
+  return unwrapArray(response).map(parseBooking);
+}
+
+export async function hasCompletedRoomBooking(
+  userId: number,
+  roomId: number,
+): Promise<boolean> {
+  if (!isPositiveInteger(roomId)) {
+    throw new Error("A valid room ID is required.");
+  }
+
+  let bookings: ParsedBooking[];
+  try {
+    bookings = await getBookingsForUser(userId);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return false;
+    }
+    throw error;
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  return bookings.some(
+    (booking) =>
+      booking.maPhong === roomId &&
+      booking.ngayDi.slice(0, 10) < today,
+  );
+}
+
+export async function getUserBookingHistory(
+  userId: number,
+): Promise<BookingHistoryItem[]> {
+  const bookings = await getBookingsForUser(userId);
   const roomIds = [...new Set(bookings.map((booking) => booking.maPhong))];
   const roomResults = await Promise.allSettled(
     roomIds.map(async (roomId) => [roomId, await getRoom(roomId)] as const),
@@ -185,4 +223,10 @@ export async function getUserBookingHistory(
       (first, second) =>
         Date.parse(second.arrivalDate) - Date.parse(first.arrivalDate),
     );
+}
+
+export async function createRoomBooking(
+  booking: CreateBookingInput,
+): Promise<void> {
+  await apiClient.post<unknown, CreateBookingInput>("/api/dat-phong", booking);
 }

@@ -1,0 +1,176 @@
+.sidebar {
+  align-self: start;
+  padding: 1.15rem;
+  border: 1px solid #e8e8e8;
+  border-radius: 0.9rem;
+  background: #fff;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1.1rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid #e8e8e8;
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #555;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.76rem;
+    text-decoration: underline;
+    text-underline-offset: 0.15rem;
+  }
+}
+
+.form {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.45rem;
+  color: #333;
+  font-size: 0.82rem;
+  font-weight: 650;
+
+  select {
+    width: 100%;
+    min-height: 2.7rem;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid #d5d5d5;
+    border-radius: 0.55rem;
+    background: #fff;
+    color: #444;
+    font: inherit;
+    font-size: 0.82rem;
+  }
+}
+
+.priceFilter {
+  display: grid;
+  min-width: 0;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    padding: 0;
+    color: #333;
+    font-size: 0.82rem;
+    font-weight: 650;
+  }
+}
+
+.priceSummary {
+  margin: 0;
+  color: #555;
+  font-size: 0.8rem;
+}
+
+.rangeInputs {
+  display: grid;
+  gap: 0.15rem;
+
+  input {
+    display: block;
+    width: 100%;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: #e11d48;
+    cursor: pointer;
+  }
+}
+
+.rangeLabels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -0.5rem;
+  color: #777;
+  font-size: 0.7rem;
+}
+
+.priceValues {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+
+  label {
+    display: grid;
+    gap: 0.3rem;
+    color: #666;
+    font-size: 0.72rem;
+  }
+
+  input {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.3rem;
+    padding: 0.4rem 0.5rem;
+    border: 1px solid #d5d5d5;
+    border-radius: 0.5rem;
+    color: #333;
+    font: inherit;
+  }
+}
+
+.priceToggle {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #555;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.15rem;
+}
+
+.applyButton {
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: #222;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 650;
+
+  &:hover,
+  &:focus-visible {
+    background: #444;
+  }
+}
+
+.error {
+  margin: -0.7rem 0 0;
+  color: #9f1239;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}

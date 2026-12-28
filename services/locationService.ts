@@ -69,3 +69,19 @@ export async function getPaginatedLocations(
   const json: ApiResponse<PaginatedLocationContent> = await res.json();
   return json.content?.data || [];
 }
+
+export async function getLocationById(id: string | number): Promise<LocationItem | null> {
+  const res = await fetch(`${API_URL}/${encodeURIComponent(String(id))}`, {
+    method: "GET",
+    headers: {
+      tokenCybersoft: process.env.NEXT_PUBLIC_TOKEN_CYBERSOFT || "",
+    },
+    cache: "no-store",
+  });
+
+  if (res.status === 404) return null;
+  if (!res.ok) return null;
+
+  const json: ApiResponse<LocationItem> = await res.json();
+  return json.content ?? null;
+}

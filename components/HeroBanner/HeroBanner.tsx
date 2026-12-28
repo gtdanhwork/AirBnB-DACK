@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Image from 'next/image';
 import SearchBar from '@/components/SearchBar/SearchBar';
 
@@ -5,7 +6,9 @@ export default function HeroBanner() {
      return (
           <section className="relative bg-black pb-14 pt-2 text-white">
                <div className="relative z-30 -mb-8">
-                    <SearchBar />
+                    <Suspense fallback={<div className="mx-auto h-16 w-full max-w-4xl rounded-full bg-white/10" />}>
+                         <SearchBar />
+                    </Suspense>
                </div>
 
                <div className="relative z-10 mx-auto max-w-7xl px-6">

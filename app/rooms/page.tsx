@@ -1,40 +1,74 @@
-import RoomCard from "../../components/RoomCard/RoomCard";
-import styles from "./rooms.module.scss";
+import { Suspense } from "react";
+import { getLocations } from "@/services/locationService";
+import { getAllRooms, getRoomsByLocation, type RoomItem } from "@/services/roomService";
+import RoomsView from "./[id]/_components/RoomsView";
 
-const rooms = [
-  {
-    id: "coastal-retreat",
-    title: "Coastal retreat",
-    location: "Da Nang, Vietnam",
-    pricePerNight: 95,
-  },
-  {
-    id: "city-apartment",
-    title: "Bright city apartment",
-    location: "Ho Chi Minh City, Vietnam",
-    pricePerNight: 72,
-  },
-  {
-    id: "garden-villa",
-    title: "Quiet garden villa",
-    location: "Hoi An, Vietnam",
-    pricePerNight: 118,
-  },
-];
+interface RoomsPageProps {
+  searchParams: Promise<{
+    maViTri?: string;
+    checkIn?: string;
+    checkOut?: string;
+    guests?: string;
+  }>;
+}
 
-export default function RoomsPage() {
+async function RoomsContent({ searchParams }: RoomsPageProps) {
+  const { maViTri, checkIn, checkOut, guests } = await searchParams;
+  const guestCount = guests ? Number(guests) || 0 : 0;
+
+  let rooms: RoomItem[] = [];
+  let locationTitle = maViTri ? "khu vực bản đồ đã chọn" : "Tất cả chỗ ở";
+  let hasError = false;
+
+  try {
+    if (maViTri) {
+      const [roomData, locationData] = await Promise.all([
+        getRoomsByLocation(maViTri),
+        getLocations().catch(() => []),
+      ]);
+      rooms = roomData;
+
+      const matched = locationData.find((loc) => String(loc.id) === String(maViTri));
+      if (matched) {
+        locationTitle = `${matched.tenViTri}, ${matched.tinhThanh}`;
+      }
+    } else {
+      rooms = await getAllRooms();
+    }
+  } catch (err) {
+    console.error(err);
+    hasError = true;
+  }
+
   return (
-    <main className={styles.page}>
-      <header className={styles.heading}>
-        <p className={styles.eyebrow}>Find your next stay</p>
-        <h1>Explore places to stay</h1>
-        <p>Thoughtful homes for weekends away and longer adventures.</p>
-      </header>
-      <section aria-label="Available rooms" className={styles.grid}>
-        {rooms.map((room) => (
-          <RoomCard key={room.id} {...room} />
-        ))}
-      </section>
+    <main>
+      <RoomsView
+        rooms={rooms}
+        locationTitle={locationTitle}
+        checkIn={checkIn}
+        checkOut={checkOut}
+        guests={guestCount}
+        hasError={hasError}
+      />
     </main>
+  );
+}
+
+export default function RoomsPage(props: RoomsPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto max-w-5xl animate-pulse px-6 py-8">
+          <div className="h-4 w-36 rounded bg-gray-200" />
+          <div className="mt-2 h-8 w-72 rounded bg-gray-200" />
+          <div className="mt-8 space-y-6">
+            <div className="h-44 rounded-xl bg-gray-100" />
+            <div className="h-44 rounded-xl bg-gray-100" />
+          </div>
+        </main>
+      }
+    >
+      <RoomsContent {...props} />
+    </Suspense>
   );
 }

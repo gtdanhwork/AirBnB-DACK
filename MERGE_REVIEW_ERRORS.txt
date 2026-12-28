@@ -1,0 +1,33 @@
+Merge review report
+Date: 2026-12-29
+
+1. Duplicate header and footer
+- Status: Fixed in this pass.
+- Root: app/template.tsx renders one Navbar/Footer pair, while app/page.tsx and app/rooms/layout.tsx also rendered Navbar/Footer.
+- Action: Removed the local header/footer rendering from app/page.tsx and app/rooms/layout.tsx.
+
+2. API authentication error
+- Status: Fixed in this pass.
+- Build evidence: services/locationService.ts returned HTTP 403 from
+  https://airbnbnew.cybersoft.edu.vn/api/vi-tri/phan-trang-tim-kiem.
+- Root: Legacy API services read NEXT_PUBLIC_TOKEN_CYBERSOFT, but the project only
+  defines CYBERSOFT_TOKEN_SECRET in .env.
+- Affected files:
+  services/locationService.ts
+  services/roomService.ts
+  services/commentService.ts
+  services/bookingService.ts
+- Action: Use CYBERSOFT_TOKEN_SECRET for server-side calls and proxy browser-side
+  mutations/location requests through Next.js route handlers.
+
+3. Blocking prerender routes
+- Status: Fixed in this pass.
+- Build evidence:
+  - Route "/" performed uncached API access in NearbyDestinations outside Suspense.
+  - Route "/rooms/[id]" used usePathname() in Navbar outside Suspense.
+- Action: Wrap NearbyDestinations and Navbar in Suspense fallback boundaries.
+
+4. Validation
+- npm run lint: Passed with no lint diagnostics.
+- npm run lint: Passed after fixes.
+- npm run build: Passed after fixes. All 14 static pages generated successfully.

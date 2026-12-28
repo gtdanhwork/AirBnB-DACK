@@ -3,10 +3,15 @@ import styles from "./DataTable.module.scss";
 
 type DataTableProps = {
   columns: string[];
-  rows: ReactNode[][];
+  rows?: ReactNode[][];
+  customRows?: ReactNode[];
 };
 
-export default function DataTable({ columns, rows }: DataTableProps) {
+export default function DataTable({
+  columns,
+  rows = [],
+  customRows,
+}: DataTableProps) {
   return (
     <div className={styles.wrapper}>
       <table className={styles.table}>
@@ -20,13 +25,14 @@ export default function DataTable({ columns, rows }: DataTableProps) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((row, rowIndex) => (
-            <tr key={rowIndex}>
-              {row.map((cell, cellIndex) => (
-                <td key={cellIndex}>{cell}</td>
-              ))}
-            </tr>
-          ))}
+          {customRows ??
+            rows.map((row, rowIndex) => (
+              <tr key={rowIndex}>
+                {row.map((cell, cellIndex) => (
+                  <td key={cellIndex}>{cell}</td>
+                ))}
+              </tr>
+            ))}
         </tbody>
       </table>
     </div>

@@ -36,7 +36,14 @@ async function RoomsContent({ searchParams }: RoomsPageProps) {
       rooms = await getAllRooms();
     }
   } catch (err) {
-    console.error(err);
+    console.error("Room data request failed", {
+      deployment: process.env.VERCEL_ENV ?? "local",
+      region: process.env.VERCEL_REGION ?? "unknown",
+      node: process.version,
+      openssl: process.versions.openssl,
+      hasApiToken: Boolean(process.env.CYBERSOFT_TOKEN_SECRET?.trim()),
+      error: err,
+    });
     hasError = true;
   }
 

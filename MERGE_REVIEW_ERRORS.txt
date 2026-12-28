@@ -31,3 +31,19 @@ Date: 2026-12-29
 - npm run lint: Passed with no lint diagnostics.
 - npm run lint: Passed after fixes.
 - npm run build: Passed after fixes. All 14 static pages generated successfully.
+
+5. Production API TLS failure
+- Evidence: Vercel runtime logs reported ERR_SSL_DH_KEY_TOO_SMALL from OpenSSL
+  while loading rooms from the Cybersoft API.
+- Local diagnostic: Node v26.13.1 / OpenSSL 3.5.9 reached the API and received
+  HTTP 403 without credentials, confirming that TLS negotiation succeeds locally.
+- Conclusion: The production runtime rejects the API server's weak ephemeral
+  Diffie-Hellman parameters during TLS negotiation. This occurs before API
+  authentication and is not fixed by changing the API token.
+- Follow-up comparison: Preview and Production both report Node 26; remote
+  main/test branch source differs only in .gitignore. Node version and app source
+  alone do not explain the behavior. Compare OpenSSL version, Vercel region,
+  token-presence (not token value), and upstream connection/error details.
+- Safe remediation: The API provider must update its TLS configuration to use
+  sufficiently strong DH parameters (at least 2048-bit) or modern ECDHE suites.
+  Do not disable TLS certificate verification or lower the client security level.

@@ -136,9 +136,8 @@ export default function RoomsView({
         {/* Danh sách phòng */}
         {hasError ? (
           <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-600">
-            Không thể tải danh sách phòng. Hãy kiểm tra{" "}
-            <code className="font-semibold">CYBERSOFT_TOKEN_SECRET</code> trong{" "}
-            <code>Vercel Project Settings → Environment Variables</code>, sau đó redeploy.
+            Không thể kết nối dịch vụ phòng. Kiểm tra nhật ký deployment để biết chi tiết;
+            nếu gặp lỗi SSL, liên hệ nhà cung cấp API để cập nhật cấu hình TLS.
           </div>
         ) : filteredRooms.length === 0 ? (
           <div className="rounded-xl border border-gray-200 bg-gray-50 p-10 text-center">

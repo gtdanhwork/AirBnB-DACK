@@ -74,7 +74,7 @@ async function RoomDetailContent({ params, searchParams }: RoomDetailPageProps) 
       <main className="mx-auto max-w-5xl px-6 py-12">
         <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
           Không thể tải chi tiết phòng. Kiểm tra lại biến{" "}
-          <code className="font-semibold">NEXT_PUBLIC_TOKEN_CYBERSOFT</code> trong{" "}
+          <code className="font-semibold">CYBERSOFT_TOKEN_SECRET</code> trong{" "}
           <code>.env</code>.
         </div>
         <Link

@@ -30,7 +30,7 @@ export async function getCommentsByRoom(maPhong: string | number): Promise<RoomC
     {
       method: "GET",
       headers: {
-        tokenCybersoft: process.env.NEXT_PUBLIC_TOKEN_CYBERSOFT || "",
+        tokenCybersoft: process.env.CYBERSOFT_TOKEN_SECRET || "",
       },
       cache: "no-store",
     }
@@ -48,14 +48,12 @@ export async function createComment(
   payload: CreateCommentPayload,
   accessToken: string
 ): Promise<CreateCommentPayload> {
-  const res = await fetch(`${BASE_URL}/api/binh-luan`, {
+  const res = await fetch("/api/comments", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      tokenCybersoft: process.env.NEXT_PUBLIC_TOKEN_CYBERSOFT || "",
-      token: accessToken,
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ payload, accessToken }),
   });
 
   const data: ApiResponse<CreateCommentPayload> = await res.json().catch(() => ({

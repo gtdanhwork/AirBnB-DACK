@@ -20,7 +20,6 @@ interface ApiResponse<T> {
   message?: string;
 }
 
-const BASE_URL = "https://airbnbnew.cybersoft.edu.vn";
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const SERVICE_FEE_RATE = 0.1;
 
@@ -55,16 +54,12 @@ export async function createBooking(
 ): Promise<BookingPayload> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    tokenCybersoft: process.env.NEXT_PUBLIC_TOKEN_CYBERSOFT || "",
   };
-  if (accessToken) {
-    headers.token = accessToken;
-  }
 
-  const res = await fetch(`${BASE_URL}/api/dat-phong`, {
+  const res = await fetch("/api/bookings", {
     method: "POST",
     headers,
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ payload, accessToken }),
   });
 
   const data: ApiResponse<BookingPayload> = await res.json().catch(() => ({

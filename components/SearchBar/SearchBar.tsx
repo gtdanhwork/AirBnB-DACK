@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { getLocations, LocationItem } from "@/services/locationService";
+import type { LocationItem } from "@/services/locationService";
 
 interface SearchBarProps {
   variant?: "hero" | "navbar";
@@ -69,7 +69,13 @@ export default function SearchBar({ variant = "hero" }: SearchBarProps) {
   useEffect(() => {
     let cancelled = false;
 
-    getLocations()
+    fetch("/api/locations")
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error(`Không thể tải vị trí (${res.status})`);
+        }
+        return res.json() as Promise<LocationItem[]>;
+      })
       .then((data) => {
         if (!cancelled) {
           setLocations(data);

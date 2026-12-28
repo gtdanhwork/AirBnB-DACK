@@ -29,7 +29,7 @@ interface ApiResponse<T> {
 const BASE_URL = "https://airbnbnew.cybersoft.edu.vn";
 
 const getHeaders = () => ({
-  tokenCybersoft: process.env.NEXT_PUBLIC_TOKEN_CYBERSOFT || "",
+  tokenCybersoft: process.env.CYBERSOFT_TOKEN_SECRET || "",
 });
 
 export async function getRoomsByLocation(maViTri: string | number): Promise<RoomItem[]> {

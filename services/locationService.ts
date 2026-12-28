@@ -18,7 +18,7 @@ export async function getLocations(): Promise<LocationItem[]> {
   const res = await fetch(API_URL, {
     method: "GET",
     headers: {
-      tokenCybersoft: process.env.NEXT_PUBLIC_TOKEN_CYBERSOFT || "",
+      tokenCybersoft: process.env.CYBERSOFT_TOKEN_SECRET || "",
     },
   });
 
@@ -56,7 +56,7 @@ export async function getPaginatedLocations(
     {
       method: "GET",
       headers: {
-        tokenCybersoft: process.env.NEXT_PUBLIC_TOKEN_CYBERSOFT || "",
+        tokenCybersoft: process.env.CYBERSOFT_TOKEN_SECRET || "",
       },
       next: { revalidate: 300 },
     }
@@ -74,7 +74,7 @@ export async function getLocationById(id: string | number): Promise<LocationItem
   const res = await fetch(`${API_URL}/${encodeURIComponent(String(id))}`, {
     method: "GET",
     headers: {
-      tokenCybersoft: process.env.NEXT_PUBLIC_TOKEN_CYBERSOFT || "",
+      tokenCybersoft: process.env.CYBERSOFT_TOKEN_SECRET || "",
     },
     cache: "no-store",
   });

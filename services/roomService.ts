@@ -28,9 +28,14 @@ interface ApiResponse<T> {
 
 const BASE_URL = "https://airbnbnew.cybersoft.edu.vn";
 
-const getHeaders = () => ({
-  tokenCybersoft: process.env.CYBERSOFT_TOKEN_SECRET || "",
-});
+const getHeaders = () => {
+  const token = process.env.CYBERSOFT_TOKEN_SECRET?.trim();
+  if (!token) {
+    throw new Error("CYBERSOFT_TOKEN_SECRET is not configured in the server environment.");
+  }
+
+  return { tokenCybersoft: token };
+};
 
 export async function getRoomsByLocation(maViTri: string | number): Promise<RoomItem[]> {
   const url = `${BASE_URL}/api/phong-thue/lay-phong-theo-vi-tri?maViTri=${encodeURIComponent(

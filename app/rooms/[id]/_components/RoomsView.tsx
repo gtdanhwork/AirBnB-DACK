@@ -136,9 +136,9 @@ export default function RoomsView({
         {/* Danh sách phòng */}
         {hasError ? (
           <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-600">
-            Không thể tải danh sách phòng. Kiểm tra lại biến{" "}
+            Không thể tải danh sách phòng. Hãy kiểm tra{" "}
             <code className="font-semibold">CYBERSOFT_TOKEN_SECRET</code> trong{" "}
-            <code>.env.local</code>.
+            <code>Vercel Project Settings → Environment Variables</code>, sau đó redeploy.
           </div>
         ) : filteredRooms.length === 0 ? (
           <div className="rounded-xl border border-gray-200 bg-gray-50 p-10 text-center">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   calculateBookingPrice,
   createBooking,
@@ -31,29 +32,28 @@ function addDays(dateStr: string, days: number): string {
   return formatIsoDate(base);
 }
 
-function readStoredUser(): { id: number; token?: string } {
-  if (typeof window === "undefined") return { id: 0 };
+function readCurrentUser(): { id: number; token: string } | null {
+  if (typeof window === "undefined") return null;
 
-  const token =
-    window.localStorage.getItem("accessToken") ||
-    window.localStorage.getItem("token") ||
-    undefined;
+  const raw = window.localStorage.getItem("currentUser");
+  if (!raw) return null;
 
-  for (const key of ["user", "USER_LOGIN", "currentUser"]) {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) continue;
-    try {
-      const parsed = JSON.parse(raw);
-      const userObj = parsed?.user ?? parsed?.content?.user ?? parsed;
-      const id = Number(userObj?.id ?? 0) || 0;
-      const storedToken = parsed?.token ?? parsed?.content?.token ?? token;
-      if (id || storedToken) return { id, token: storedToken };
-    } catch {
-      // Ignore malformed storage entries
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return null;
     }
-  }
 
-  return { id: 0, token };
+    const userObj = parsed.user ?? parsed.content?.user ?? parsed;
+    const id = Number(userObj?.id ?? 0) || 0;
+    const rawToken = parsed.token ?? parsed.content?.token ?? userObj?.token;
+    const token = typeof rawToken === "string" ? rawToken.trim() : "";
+
+    if (!token) return null;
+    return { id, token };
+  } catch {
+    return null;
+  }
 }
 
 export default function BookingBox({
@@ -64,6 +64,7 @@ export default function BookingBox({
   initialCheckOut = "",
   initialGuests = 1,
 }: BookingBoxProps) {
+  const router = useRouter();
   const maxGuests = Math.max(1, room.khach || 1);
   const todayStr = useMemo(() => formatIsoDate(new Date()), []);
 
@@ -97,6 +98,12 @@ export default function BookingBox({
     setError("");
     setConfirmation(null);
 
+    const currentUser = readCurrentUser();
+    if (!currentUser) {
+      router.push("/login");
+      return;
+    }
+
     if (!checkIn || !checkOut) {
       setError("Vui lòng chọn ngày nhận phòng và trả phòng.");
       return;
@@ -110,7 +117,6 @@ export default function BookingBox({
       return;
     }
 
-    const { id: maNguoiDung, token } = readStoredUser();
     setSubmitting(true);
 
     try {
@@ -121,9 +127,9 @@ export default function BookingBox({
           ngayDen: new Date(`${checkIn}T00:00:00.000Z`).toISOString(),
           ngayDi: new Date(`${checkOut}T00:00:00.000Z`).toISOString(),
           soLuongKhach: guests,
-          maNguoiDung,
+          maNguoiDung: currentUser.id,
         },
-        token
+        currentUser.token
       );
       setConfirmation(result);
     } catch (err) {
@@ -164,7 +170,7 @@ export default function BookingBox({
       </div>
 
       {/* Form đặt phòng */}
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
         <div className="overflow-hidden rounded-xl border border-gray-300">
           <div className="grid grid-cols-2 divide-x divide-gray-300 border-b border-gray-300">
             <label className="block p-3">

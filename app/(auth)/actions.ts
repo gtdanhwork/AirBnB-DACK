@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import type { DangNhapView, ThongTinNguoiDung } from "@/types/dto";
 import { ApiError, apiClient, logout, persistToken } from "@/services/api";
-import type { AuthActionState } from "./auth.types";
+import type { AuthActionState, CurrentUser } from "./auth.types";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 6;
@@ -77,6 +77,60 @@ function getUserId(response: unknown): number | null {
   }
 
   return null;
+}
+
+function getValidAvatar(value: unknown): string | undefined {
+  if (typeof value !== "string") {
+    return undefined;
+  }
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return undefined;
+  }
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return trimmed;
+  }
+
+  try {
+    const url = new URL(trimmed);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? trimmed
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function getCurrentUser(
+  response: unknown,
+  userId: number,
+  fallbackEmail: string,
+): CurrentUser {
+  const records = getResponseRecords(response);
+  const userRecord = [...records].reverse().find(
+    (record) =>
+      typeof record.email === "string" || typeof record.name === "string",
+  );
+
+  const name =
+    typeof userRecord?.name === "string" ? userRecord.name.trim() : "";
+  const email =
+    typeof userRecord?.email === "string" && userRecord.email.trim()
+      ? userRecord.email.trim()
+      : fallbackEmail;
+  const avatar = getValidAvatar(userRecord?.avatar);
+  const role =
+    typeof userRecord?.role === "string" && userRecord.role.trim()
+      ? userRecord.role.trim()
+      : undefined;
+
+  return {
+    id: userId,
+    name,
+    email,
+    ...(avatar ? { avatar } : {}),
+    ...(role ? { role } : {}),
+  };
 }
 
 export async function registerAction(
@@ -160,7 +214,13 @@ export async function loginAction(
   }
 
   await persistToken(token, userId);
-  redirect("/");
+  return {
+    success: "Signed in.",
+    user: {
+      ...getCurrentUser(response, userId, email),
+      token,
+    },
+  };
 }
 
 export async function logoutAction(): Promise<void> {

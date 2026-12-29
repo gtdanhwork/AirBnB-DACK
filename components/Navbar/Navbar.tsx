@@ -1,9 +1,73 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import {
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { logoutAction } from "@/app/(auth)/actions";
 import SearchBar from "@/components/SearchBar/SearchBar";
+
+interface StoredUser {
+  name: string;
+  email: string;
+  avatar: string;
+}
+
+const CURRENT_USER_KEY = "currentUser";
+const CURRENT_USER_EVENT = "currentUserChange";
+
+function subscribeCurrentUser(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(CURRENT_USER_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(CURRENT_USER_EVENT, callback);
+  };
+}
+
+function getCurrentUserSnapshot(): string | null {
+  try {
+    return window.localStorage.getItem(CURRENT_USER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function getServerCurrentUserSnapshot(): string | null {
+  return null;
+}
+
+function parseCurrentUser(raw: string | null): StoredUser | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    const userObj = parsed.user ?? parsed.content?.user ?? parsed;
+    if (!userObj || typeof userObj !== "object" || Array.isArray(userObj)) return null;
+    if (!userObj.id && !userObj.email && !userObj.name) return null;
+
+    const rawAvatar = typeof userObj.avatar === "string" ? userObj.avatar.trim() : "";
+    const isSafeAvatar =
+      (rawAvatar.startsWith("/") && !rawAvatar.startsWith("//")) ||
+      rawAvatar.startsWith("http://") ||
+      rawAvatar.startsWith("https://");
+
+    return {
+      name: typeof userObj.name === "string" ? userObj.name.trim() : "",
+      email: typeof userObj.email === "string" ? userObj.email.trim() : "",
+      avatar: isSafeAvatar ? rawAvatar : "",
+    };
+  } catch {
+    return null;
+  }
+}
 
 const navTabs = [
   { href: "/", label: "Nơi ở", active: true },
@@ -16,7 +80,33 @@ export default function Navbar() {
   const isHome = pathname === "/";
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [brokenAvatar, setBrokenAvatar] = useState<string | null>(null);
+  const [isLoggingOut, startLogoutTransition] = useTransition();
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const rawCurrentUser = useSyncExternalStore(
+    subscribeCurrentUser,
+    getCurrentUserSnapshot,
+    getServerCurrentUserSnapshot
+  );
+  const currentUser = useMemo(() => parseCurrentUser(rawCurrentUser), [rawCurrentUser]);
+
+  const showAvatarImage = Boolean(currentUser?.avatar) && brokenAvatar !== currentUser?.avatar;
+  const userInitial =
+    (currentUser?.name || currentUser?.email || "U").trim().charAt(0).toUpperCase() || "U";
+
+  const handleLogout = () => {
+    setMenuOpen(false);
+    try {
+      window.localStorage.removeItem(CURRENT_USER_KEY);
+      window.dispatchEvent(new Event(CURRENT_USER_EVENT));
+    } catch {
+      // Ignore storage restrictions
+    }
+    startLogoutTransition(async () => {
+      await logoutAction();
+    });
+  };
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -37,7 +127,6 @@ export default function Navbar() {
       }`}
     >
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6">
-        {/* Logo */}
         <Link
           href="/"
           className={`order-1 flex items-center gap-2 text-xl font-bold tracking-tight ${
@@ -54,8 +143,6 @@ export default function Navbar() {
           </svg>
           <span>airbnb</span>
         </Link>
-
-        {/* Trang chủ: 3 tab điều hướng */}
         {isHome ? (
           <nav aria-label="Main navigation" className="order-2 hidden items-center gap-7 md:flex">
             {navTabs.map((tab) => (
@@ -73,15 +160,12 @@ export default function Navbar() {
             ))}
           </nav>
         ) : (
-          /* Trang /rooms và trang con: SearchBar thu gọn */
           <div className="order-3 w-full md:order-2 md:max-w-lg md:flex-1">
             <Suspense fallback={<div className="h-11 w-full rounded-full bg-gray-100" />}>
               <SearchBar variant="navbar" />
             </Suspense>
           </div>
         )}
-
-        {/* Cụm User bên phải */}
         <div className="relative order-2 flex items-center gap-4 md:order-3" ref={menuRef}>
           <a
             href="#!"
@@ -129,37 +213,67 @@ export default function Navbar() {
               <line x1="3" y1="12" x2="21" y2="12" />
               <line x1="3" y1="18" x2="21" y2="18" />
             </svg>
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-500 text-white">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z" />
-              </svg>
-            </span>
+            {currentUser ? (
+              showAvatarImage ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={currentUser.avatar}
+                  alt={currentUser.name || "Avatar"}
+                  onError={() => setBrokenAvatar(currentUser.avatar)}
+                  className="h-7 w-7 rounded-full object-cover"
+                />
+              ) : (
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FF385C] text-xs font-semibold text-white">
+                  {userInitial}
+                </span>
+              )
+            ) : (
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-500 text-white">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z" />
+                </svg>
+              </span>
+            )}
           </button>
 
           {menuOpen && (
             <div className="absolute right-0 top-12 z-50 w-52 rounded-xl border border-gray-100 bg-white py-2 text-sm text-neutral-800 shadow-2xl">
-              <Link
-                href="/register"
-                onClick={() => setMenuOpen(false)}
-                className="block px-4 py-2.5 font-semibold hover:bg-gray-100"
-              >
-                Sign In (Đăng ký)
-              </Link>
-              <Link
-                href="/login"
-                onClick={() => setMenuOpen(false)}
-                className="block px-4 py-2.5 hover:bg-gray-100"
-              >
-                Join (Đăng nhập)
-              </Link>
-              <div className="my-1.5 h-px bg-gray-200" />
-              <Link
-                href="/profile"
-                onClick={() => setMenuOpen(false)}
-                className="block px-4 py-2.5 hover:bg-gray-100"
-              >
-                Tài khoản
-              </Link>
+              {currentUser ? (
+                <>
+                  <Link
+                    href="/profile"
+                    onClick={() => setMenuOpen(false)}
+                    className="block px-4 py-2.5 hover:bg-gray-100"
+                  >
+                    Tài khoản
+                  </Link>
+                  <button
+                    type="button"
+                    disabled={isLoggingOut}
+                    onClick={handleLogout}
+                    className="block w-full cursor-pointer px-4 py-2.5 text-left hover:bg-gray-100 disabled:opacity-50"
+                  >
+                    Đăng xuất
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => setMenuOpen(false)}
+                    className="block px-4 py-2.5 hover:bg-gray-100"
+                  >
+                    Đăng nhập
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setMenuOpen(false)}
+                    className="block px-4 py-2.5 hover:bg-gray-100"
+                  >
+                    Đăng ký
+                  </Link>
+                </>
+              )}
             </div>
           )}
         </div>

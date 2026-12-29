@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Image from "next/image";
 import type { UserPersonalInfo } from "@/types/dto";
 import {
@@ -31,6 +30,29 @@ export default function ProfileForm({
   const [fields, setFields] = useState(profile);
   const initial = fields.name.trim().charAt(0).toUpperCase() || "?";
   const avatarUrl = avatarState.avatarUrl || profile.avatar;
+
+  useEffect(() => {
+    if (!avatarState.success && !state.success) {
+      return;
+    }
+
+    try {
+      const raw = window.localStorage.getItem("currentUser");
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
+      const updated = {
+        ...parsed,
+        name: state.profile.name,
+        email: state.profile.email,
+        ...(avatarUrl ? { avatar: avatarUrl } : {}),
+      };
+      window.localStorage.setItem("currentUser", JSON.stringify(updated));
+      window.dispatchEvent(new Event("currentUserChange"));
+    } catch {
+      // Ignore malformed storage entries
+    }
+  }, [avatarState.success, avatarUrl, state.success, state.profile.name, state.profile.email]);
 
   return (
     <section aria-labelledby="personal-info-title" className={styles.card}>
@@ -71,7 +93,7 @@ export default function ProfileForm({
           </button>
         </form>
         <p className={styles.fieldHint}>
-          JPEG, PNG, WebP, or GIF. Maximum file size: 4 MB.
+          JPEG, PNG, WebP, or GIF. Maximum file size: 1 MB.
         </p>
         {avatarState.error && (
           <p className={styles.error} role="alert">

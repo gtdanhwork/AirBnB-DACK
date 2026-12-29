@@ -19,7 +19,7 @@ export default function ProfilePage() {
         <h1>Profile</h1>
         <p>Manage your personal details and how others can reach you.</p>
       </header>
-      <Suspense fallback={<div aria-hidden="true" className={styles.loading} />}>
+      <Suspense fallback={<div className={styles.loading} />}>
         <ProfileDetails />
       </Suspense>
     </main>

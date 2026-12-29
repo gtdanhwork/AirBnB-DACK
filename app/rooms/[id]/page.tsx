@@ -114,7 +114,6 @@ async function RoomDetailContent({ params, searchParams }: RoomDetailPageProps) 
   return (
     <main className="bg-white text-neutral-900">
       <div className="mx-auto max-w-6xl px-6 py-8">
-        {/* Điều hướng quay lại */}
         <Link
           href={room.maViTri ? `/rooms?maViTri=${room.maViTri}` : "/rooms"}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-600 transition hover:text-neutral-900"
@@ -122,28 +121,26 @@ async function RoomDetailContent({ params, searchParams }: RoomDetailPageProps) 
           ← Quay lại danh sách chỗ ở
         </Link>
 
-        {/* Tiêu đề phòng */}
         <header className="mt-3">
           <h1 className="text-2xl font-bold tracking-tight text-neutral-900 md:text-3xl">
             {room.tenPhong}
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-600">
             <span className="inline-flex items-center gap-1 font-semibold text-neutral-900">
-              <span className="text-[#FF385C]" aria-hidden="true">
+              <span className="text-[#FF385C]">
                 ★
               </span>
               {averageRating !== null ? averageRating.toFixed(1) : "Mới"}
             </span>
-            <span aria-hidden="true">·</span>
+            <span>·</span>
             <a href="#reviews" className="font-medium underline underline-offset-2 hover:text-black">
               {comments.length} đánh giá
             </a>
-            <span aria-hidden="true">·</span>
+            <span>·</span>
             <span className="font-medium text-neutral-800">{locationLabel}</span>
           </div>
         </header>
 
-        {/* Gallery ảnh */}
         <div className="mt-6">
           <RoomGallery
             title={room.tenPhong}
@@ -153,10 +150,8 @@ async function RoomDetailContent({ params, searchParams }: RoomDetailPageProps) 
           />
         </div>
 
-        {/* Nội dung chính + Khung đặt phòng */}
         <div className="mt-10 grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="min-w-0 space-y-8">
-            {/* Tóm tắt sức chứa */}
             <section className="border-b border-gray-200 pb-6">
               <h2 className="text-xl font-semibold text-neutral-900">
                 Toàn bộ chỗ ở tại {location ? location.tinhThanh : "khu vực đã chọn"}
@@ -167,7 +162,6 @@ async function RoomDetailContent({ params, searchParams }: RoomDetailPageProps) 
               </p>
             </section>
 
-            {/* Mô tả */}
             <section className="border-b border-gray-200 pb-6">
               <h2 className="text-lg font-semibold text-neutral-900">Giới thiệu về chỗ ở này</h2>
               <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-neutral-700">
@@ -175,7 +169,6 @@ async function RoomDetailContent({ params, searchParams }: RoomDetailPageProps) 
               </p>
             </section>
 
-            {/* Danh sách tiện nghi */}
             <section>
               <h2 className="text-lg font-semibold text-neutral-900">
                 Nơi này có những gì cho bạn
@@ -193,7 +186,6 @@ async function RoomDetailContent({ params, searchParams }: RoomDetailPageProps) 
                       }`}
                     >
                       <span
-                        aria-hidden="true"
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                           available
                             ? "bg-emerald-100 text-emerald-700"
@@ -210,7 +202,6 @@ async function RoomDetailContent({ params, searchParams }: RoomDetailPageProps) 
             </section>
           </div>
 
-          {/* Cột phải: BookingBox */}
           <BookingBox
             room={room}
             averageRating={averageRating}
@@ -221,7 +212,6 @@ async function RoomDetailContent({ params, searchParams }: RoomDetailPageProps) 
           />
         </div>
 
-        {/* Khu vực đánh giá & bình luận */}
         <div className="mt-12">
           <RoomReviews roomId={room.id} initialComments={comments} />
         </div>

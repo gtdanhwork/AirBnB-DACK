@@ -17,9 +17,8 @@ export default async function NavbarAccount() {
 
   return (
     <details className={styles.profileMenu}>
-      <summary aria-label="Open profile menu" className={styles.account}>
+      <summary className={styles.account}>
         <svg
-          aria-hidden="true"
           className={styles.menuIcon}
           fill="none"
           viewBox="0 0 20 20"
@@ -27,7 +26,6 @@ export default async function NavbarAccount() {
           <path d="M3 5h14M3 10h14M3 15h14" />
         </svg>
         <svg
-          aria-hidden="true"
           className={styles.avatarIcon}
           fill="none"
           viewBox="0 0 32 32"

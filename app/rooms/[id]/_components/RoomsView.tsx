@@ -75,7 +75,6 @@ export default function RoomsView({
   return (
     <section className="min-h-screen bg-white text-neutral-900">
       <div className="mx-auto max-w-5xl px-6 py-8">
-        {/* Thông tin tóm tắt */}
         <p className="text-sm text-neutral-600">
           {filteredRooms.length} chỗ ở
           {checkIn && checkOut ? ` · ${checkIn} → ${checkOut}` : ""} {guests > 0 ? ` · ${guests} khách` : ""}
@@ -85,7 +84,6 @@ export default function RoomsView({
           Chỗ ở tại {locationTitle}
         </h1>
 
-        {/* Thanh filter chips */}
         <div className="mt-5 flex flex-wrap gap-2">
           <button
             type="button"
@@ -133,7 +131,6 @@ export default function RoomsView({
 
         <hr className="my-5 border-gray-200" />
 
-        {/* Danh sách phòng */}
         {hasError ? (
           <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-600">
             Không thể kết nối dịch vụ phòng. Kiểm tra nhật ký deployment để biết chi tiết;
@@ -165,10 +162,8 @@ export default function RoomsView({
                   href={detailHref}
                   className="group flex flex-col gap-5 py-6 transition sm:flex-row"
                 >
-                  {/* Ảnh phòng */}
                   <div className="relative h-56 w-full shrink-0 overflow-hidden rounded-xl bg-gray-200 sm:h-48 sm:w-72">
                     {room.hinhAnh ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
                       <img
                         src={room.hinhAnh}
                         alt={room.tenPhong}
@@ -181,7 +176,6 @@ export default function RoomsView({
                     )}
                   </div>
 
-                  {/* Chi tiết phòng */}
                   <div className="flex min-w-0 flex-1 flex-col justify-between">
                     <div>
                       <div className="flex items-start justify-between gap-3">
@@ -192,7 +186,6 @@ export default function RoomsView({
                         <button
                           type="button"
                           onClick={(e) => toggleLike(e, room.id)}
-                          aria-label="Lưu phòng yêu thích"
                           className="shrink-0 cursor-pointer rounded-full p-1 hover:bg-gray-100"
                         >
                           <svg

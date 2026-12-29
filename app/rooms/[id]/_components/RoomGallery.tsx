@@ -47,7 +47,6 @@ export default function RoomGallery({
               onClick={() => setLightboxSrc(validMain)}
               className="group relative h-72 w-full cursor-pointer overflow-hidden bg-gray-200 md:col-span-2 md:h-full"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={validMain}
                 alt={title}
@@ -61,7 +60,6 @@ export default function RoomGallery({
               onClick={() => setLightboxSrc(validLocation)}
               className="group relative hidden h-full w-full cursor-pointer overflow-hidden bg-gray-200 md:block"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={validLocation}
                 alt={locationLabel || title}
@@ -81,7 +79,6 @@ export default function RoomGallery({
             onClick={() => setLightboxSrc(validMain)}
             className="group relative block h-72 w-full cursor-pointer overflow-hidden bg-gray-200 sm:h-96 md:h-[440px]"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={validMain}
               alt={title}
@@ -109,20 +106,16 @@ export default function RoomGallery({
       {lightboxSrc && (
         <div
           role="dialog"
-          aria-modal="true"
-          aria-label="Xem ảnh phòng"
           onClick={() => setLightboxSrc(null)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
         >
           <button
             type="button"
             onClick={() => setLightboxSrc(null)}
-            aria-label="Đóng xem ảnh"
             className="absolute right-5 top-5 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-xl text-white transition hover:bg-white/25"
           >
             ×
           </button>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={lightboxSrc}
             alt={title}

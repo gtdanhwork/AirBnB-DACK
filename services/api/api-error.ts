@@ -24,17 +24,22 @@ export class ApiError extends Error {
       }
     }
 
-    const detail =
-      typeof data === "object" &&
-      data !== null &&
-      "message" in data &&
-      typeof data.message === "string"
-        ? `: ${data.message}`
-        : "";
+    const record =
+      typeof data === "object" && data !== null
+        ? (data as Record<string, unknown>)
+        : null;
+    const content =
+      typeof record?.content === "string" ? record.content.trim() : "";
+    const message =
+      typeof record?.message === "string" ? record.message.trim() : "";
+    const reason =
+      content && message && content !== message
+        ? `${message} (${content})`
+        : content || message;
     const statusText = response.statusText || "Request failed";
 
     return new ApiError(
-      `API request failed (${response.status} ${statusText})${detail}`,
+      reason || `API request failed (${response.status} ${statusText})`,
       response.status,
       response.statusText,
       url,

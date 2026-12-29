@@ -76,12 +76,12 @@
     background: #f9fafb;
   }
 
-  nav > span[aria-current="page"] {
+  nav > .current {
     border-color: transparent;
     font-weight: 650;
   }
 
-  nav > span[aria-disabled="true"] {
+  nav > .disabled {
     color: #999;
   }
 }

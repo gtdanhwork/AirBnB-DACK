@@ -8,7 +8,7 @@ import {
   logout,
   persistToken,
 } from "@/services/api";
-import type { AuthActionState } from "./auth.types";
+import type { AuthActionState, CurrentUser } from "./auth.types";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 6;

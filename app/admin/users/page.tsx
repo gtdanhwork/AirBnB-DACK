@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { ApiError, getAdminUsers } from "@/services/api";
+import { getAdminUsers, getUserFacingApiError } from "@/services/api";
 import type { AdminUser, PaginatedResult } from "@/types/dto";
 import { parseAdminPagination, type AdminSearchParams } from "../pagination";
 import { getAdminAccess, type AdminAccess } from "./admin-access";
@@ -29,15 +29,11 @@ async function AdminUsersContent({
   try {
     accessResult = { access: await getAdminAccess() };
   } catch (error) {
-    if (error instanceof ApiError) {
-      accessResult = { error: error.message };
-    } else if (error instanceof TypeError) {
-      accessResult = {
-        error: "Unable to connect to the account service. Try again.",
-      };
-    } else {
-      throw error;
-    }
+    accessResult = {
+      error: getUserFacingApiError(error, {
+        fallback: "Không thể xác minh quyền truy cập. Vui lòng thử lại.",
+      }),
+    };
   }
 
   if ("error" in accessResult) {
@@ -82,13 +78,11 @@ async function AdminUsersContent({
       ),
     };
   } catch (error) {
-    if (error instanceof ApiError) {
-      result = { error: error.message };
-    } else if (error instanceof TypeError) {
-      result = { error: "Unable to connect to the user service. Try again." };
-    } else {
-      throw error;
-    }
+    result = {
+      error: getUserFacingApiError(error, {
+        fallback: "Không thể tải danh sách tài khoản. Vui lòng thử lại.",
+      }),
+    };
   }
 
   return (

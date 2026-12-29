@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import {
-  ApiError,
   createLocation,
   deleteLocation,
+  getUserFacingApiError,
   updateLocation,
 } from "@/services/api";
 import type { ViTriViewModel } from "@/types/dto";
@@ -28,14 +28,9 @@ function getAccessError(reason: "unauthenticated" | "missing-user" | "forbidden"
 }
 
 function getErrorMessage(error: unknown): string {
-  if (error instanceof ApiError) {
-    return error.message;
-  }
-  if (error instanceof TypeError) {
-    return "Unable to connect to the location service. Try again.";
-  }
-
-  throw error;
+  return getUserFacingApiError(error, {
+    fallback: "Không thể hoàn tất thao tác với địa điểm. Vui lòng thử lại.",
+  });
 }
 
 function validateImageUrl(value: string): boolean {

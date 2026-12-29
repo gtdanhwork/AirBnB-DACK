@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import {
-  ApiError,
   createAdminUser,
   deleteAdminUser,
+  getUserFacingApiError,
   updateAdminUser,
 } from "@/services/api";
 import type { AdminUser, CreateAdminUserInput } from "@/types/dto";
@@ -23,14 +23,9 @@ function getRawField(formData: FormData, name: string): string {
 }
 
 function getErrorMessage(error: unknown): string {
-  if (error instanceof ApiError) {
-    return error.message;
-  }
-  if (error instanceof TypeError) {
-    return "Unable to connect to the user service. Try again.";
-  }
-
-  throw error;
+  return getUserFacingApiError(error, {
+    fallback: "Không thể hoàn tất thao tác với tài khoản. Vui lòng thử lại.",
+  });
 }
 
 function getAccessError(reason: "unauthenticated" | "missing-user" | "forbidden") {

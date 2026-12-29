@@ -2,7 +2,7 @@ import "server-only";
 
 import type { BookingHistoryItem, DatPhongViewModel } from "@/types/dto";
 import { apiClient } from "./api-client";
-import { ApiError } from "./api-error";
+import { getUserFacingApiError } from "./user-facing-error";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -127,14 +127,9 @@ async function getRoom(roomId: number) {
 }
 
 function getRoomFailureMessage(error: unknown): string {
-  if (error instanceof ApiError) {
-    return error.message;
-  }
-  if (error instanceof TypeError) {
-    return "Could not connect to the room service.";
-  }
-
-  throw error;
+  return getUserFacingApiError(error, {
+    fallback: "Không thể tải thông tin chỗ nghỉ. Vui lòng thử lại.",
+  });
 }
 
 export async function getUserBookingHistory(

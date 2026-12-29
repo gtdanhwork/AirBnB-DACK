@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { ApiError, getLocations } from "@/services/api";
+import { getLocations, getUserFacingApiError } from "@/services/api";
 import type { LocationRecord, PaginatedResult } from "@/types/dto";
 import { parseAdminPagination, type AdminSearchParams } from "../../pagination";
 import { getAdminAccess, type AdminAccess } from "../../users/admin-access";
@@ -16,15 +16,11 @@ export default async function LocationTab({
   try {
     accessResult = { access: await getAdminAccess() };
   } catch (error) {
-    if (error instanceof ApiError) {
-      accessResult = { error: error.message };
-    } else if (error instanceof TypeError) {
-      accessResult = {
-        error: "Unable to connect to the account service. Try again.",
-      };
-    } else {
-      throw error;
-    }
+    accessResult = {
+      error: getUserFacingApiError(error, {
+        fallback: "Không thể xác minh quyền truy cập. Vui lòng thử lại.",
+      }),
+    };
   }
 
   if ("error" in accessResult) {
@@ -58,13 +54,11 @@ export default async function LocationTab({
       ),
     };
   } catch (error) {
-    if (error instanceof ApiError) {
-      result = { error: error.message };
-    } else if (error instanceof TypeError) {
-      result = { error: "Unable to connect to the location service. Try again." };
-    } else {
-      throw error;
-    }
+    result = {
+      error: getUserFacingApiError(error, {
+        fallback: "Không thể tải danh sách địa điểm. Vui lòng thử lại.",
+      }),
+    };
   }
 
   if ("error" in result) {

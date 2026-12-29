@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  ApiError,
   getSession,
+  getUserFacingApiError,
   getUserBookingHistory,
   getUserPersonalInfo,
 } from "@/services/api";
@@ -74,12 +74,10 @@ async function ProfileDetails() {
 }
 
 function getServiceError(error: unknown, service: "profile" | "booking"): string {
-  if (error instanceof ApiError) {
-    return error.message;
-  }
-  if (error instanceof TypeError) {
-    return `Unable to connect to the ${service} service. Try again.`;
-  }
-
-  throw error;
+  return getUserFacingApiError(error, {
+    fallback:
+      service === "profile"
+        ? "Không thể tải thông tin hồ sơ. Vui lòng thử lại."
+        : "Không thể tải lịch sử đặt phòng. Vui lòng thử lại.",
+  });
 }

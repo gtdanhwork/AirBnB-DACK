@@ -1,7 +1,7 @@
 "use server";
 
 import {
-  ApiError,
+  getUserFacingApiError,
   getSession,
   updateUserPersonalInfo,
   uploadUserAvatar,
@@ -27,14 +27,9 @@ function getField(formData: FormData, name: string): string {
 }
 
 function getActionError(error: unknown): string {
-  if (error instanceof ApiError) {
-    return error.message;
-  }
-  if (error instanceof TypeError) {
-    return "Unable to connect to the profile service. Try again.";
-  }
-
-  throw error;
+  return getUserFacingApiError(error, {
+    fallback: "Không thể cập nhật hồ sơ lúc này. Vui lòng thử lại.",
+  });
 }
 
 export async function updateProfileAction(

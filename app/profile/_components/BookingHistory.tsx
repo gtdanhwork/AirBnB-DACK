@@ -18,7 +18,7 @@ export default function BookingHistory({
   error?: string;
 }) {
   return (
-    <section aria-labelledby="booking-history-title" className={styles.bookingCard}>
+    <section className={styles.bookingCard}>
       <div className={styles.sectionHeading}>
         <div>
           <h2 id="booking-history-title">Booked rooms</h2>
@@ -51,7 +51,7 @@ export default function BookingHistory({
                       unoptimized
                     />
                   ) : (
-                    <span aria-hidden="true">Stay</span>
+                    <span>Stay</span>
                   )}
                 </div>
                 <div className={styles.bookingDetails}>

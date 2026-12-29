@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { loginAction } from "../actions";
 import type { AuthActionState } from "../auth.types";
 import styles from "../auth.module.scss";
@@ -8,10 +9,26 @@ import styles from "../auth.module.scss";
 const INITIAL_STATE: AuthActionState = {};
 
 export default function LoginForm() {
+  const router = useRouter();
   const [state, formAction, isPending] = useActionState(
     loginAction,
     INITIAL_STATE,
   );
+
+  useEffect(() => {
+    if (!state.user) {
+      return;
+    }
+
+    try {
+      window.localStorage.setItem("currentUser", JSON.stringify(state.user));
+      window.dispatchEvent(new Event("currentUserChange"));
+    } catch {
+    }
+
+    router.push("/");
+    router.refresh();
+  }, [state.user, router]);
 
   return (
     <form action={formAction} className={styles.form}>

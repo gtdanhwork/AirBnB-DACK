@@ -1,3 +1,5 @@
+import { getSession } from "@/services/api";
+
 const API_URL = "https://airbnbnew.cybersoft.edu.vn/api/dat-phong";
 
 export async function POST(request: Request) {
@@ -17,13 +19,17 @@ export async function POST(request: Request) {
     return Response.json({ message: "Thiếu dữ liệu đặt phòng." }, { status: 400 });
   }
 
+  const session = await getSession();
+  const userToken = body.accessToken?.trim() || session?.token;
+  if (!userToken) {
+    return Response.json({ message: "Chưa đăng nhập." }, { status: 401 });
+  }
+
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     tokenCybersoft: token,
+    token: userToken,
   };
-  if (body.accessToken) {
-    headers.token = body.accessToken;
-  }
 
   const response = await fetch(API_URL, {
     method: "POST",

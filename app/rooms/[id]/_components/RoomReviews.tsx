@@ -42,7 +42,6 @@ function readAuthForComment(): { userId: number; name: string; avatar: string; t
       const token = parsed?.token ?? parsed?.content?.token ?? fallbackToken;
       if (userId || token) return { userId, name, avatar, token };
     } catch {
-      // Ignore malformed storage entries
     }
   }
 
@@ -52,7 +51,7 @@ function readAuthForComment(): { userId: number; name: string; avatar: string; t
 function StarRow({ rating }: { rating: number }) {
   const clamped = Math.max(0, Math.min(5, Math.round(rating)));
   return (
-    <span className="inline-flex items-center gap-0.5 text-xs" aria-label={`${clamped} trên 5 sao`}>
+    <span className="inline-flex items-center gap-0.5 text-xs">
       {[1, 2, 3, 4, 5].map((n) => (
         <span key={n} className={n <= clamped ? "text-[#FF385C]" : "text-gray-300"}>
           ★
@@ -148,10 +147,9 @@ export default function RoomReviews({ roomId, initialComments }: RoomReviewsProp
 
   return (
     <section id="reviews" className="border-t border-gray-200 pt-10">
-      {/* Tổng quan đánh giá */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="flex items-center gap-2 text-xl font-bold text-neutral-900">
-          <span className="text-[#FF385C]" aria-hidden="true">
+          <span className="text-[#FF385C]">
             ★
           </span>
           <span>
@@ -160,7 +158,6 @@ export default function RoomReviews({ roomId, initialComments }: RoomReviewsProp
         </h2>
       </div>
 
-      {/* Thanh phân bổ sao */}
       {stats.totalRated > 0 && (
         <div className="mt-5 grid max-w-md gap-1.5">
           {stats.counts.map(({ star, count }) => {
@@ -178,7 +175,6 @@ export default function RoomReviews({ roomId, initialComments }: RoomReviewsProp
         </div>
       )}
 
-      {/* Danh sách bình luận */}
       {comments.length === 0 ? (
         <p className="mt-6 rounded-xl border border-gray-200 bg-gray-50 p-6 text-sm text-neutral-500">
           Chưa có đánh giá nào cho chỗ ở này. Hãy là người đầu tiên chia sẻ trải nghiệm!
@@ -195,7 +191,6 @@ export default function RoomReviews({ roomId, initialComments }: RoomReviewsProp
                 <article key={item.id} className="space-y-2.5">
                   <div className="flex items-center gap-3">
                     {showAvatar ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
                       <img
                         src={item.avatar}
                         alt={name}
@@ -241,7 +236,6 @@ export default function RoomReviews({ roomId, initialComments }: RoomReviewsProp
         </>
       )}
 
-      {/* Form viết đánh giá */}
       <form
         onSubmit={handleSubmit}
         className="mt-8 rounded-2xl border border-gray-200 bg-gray-50 p-5"
@@ -255,7 +249,6 @@ export default function RoomReviews({ roomId, initialComments }: RoomReviewsProp
               key={star}
               type="button"
               onClick={() => setRating(star)}
-              aria-label={`${star} sao`}
               className={`cursor-pointer text-2xl leading-none transition ${
                 star <= rating ? "text-[#FF385C]" : "text-gray-300 hover:text-[#FF385C]/60"
               }`}

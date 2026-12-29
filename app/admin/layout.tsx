@@ -5,7 +5,7 @@ import styles from "./admin.module.scss";
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <div className={styles.shell}>
-      <aside aria-label="Admin navigation" className={styles.sidebar}>
+      <aside className={styles.sidebar}>
         <p className={styles.label}>Administration</p>
         <Link href="/admin/users">Users</Link>
         <Link href="/admin/management">Management</Link>

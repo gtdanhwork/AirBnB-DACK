@@ -67,8 +67,6 @@ function LocationModal({
       }}
     >
       <section
-        aria-labelledby="location-modal-title"
-        aria-modal="true"
         className={styles.modal}
         role="dialog"
       >
@@ -82,7 +80,6 @@ function LocationModal({
             </h3>
           </div>
           <button
-            aria-label="Close location form"
             className={styles.closeButton}
             onClick={onClose}
             type="button"
@@ -260,7 +257,7 @@ export default function LocationManagement({
   }, []);
 
   return (
-    <section aria-labelledby="locations-title" className={styles.section}>
+    <section className={styles.section}>
       <div className={styles.header}>
         <div>
           <h2 id="locations-title">Locations</h2>

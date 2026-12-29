@@ -12,7 +12,6 @@ export default function HeroBanner() {
                </div>
 
                <div className="relative z-10 mx-auto max-w-7xl px-6">
-                    {/* Thêm class "relative" để Image fill ăn theo khung này */}
                     <div className="relative h-[360px] w-full overflow-hidden rounded-xl md:h-[540px]">
                          <Image src="/hero-banner.jpg" alt="AirBnB Hero Banner" fill className="object-cover object-center" />
                     </div>

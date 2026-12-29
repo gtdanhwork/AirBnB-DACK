@@ -58,7 +58,6 @@ function CreateUserForm() {
           <p>Create an account or update existing access details.</p>
         </div>
         <button
-          aria-expanded={isOpen}
           className={styles.primaryButton}
           onClick={() => setIsOpen((open) => !open)}
           type="button"
@@ -149,7 +148,6 @@ function UserRow({
         <tr>
           <td>
             <input
-              aria-label={`Name for ${user.email}`}
               defaultValue={user.name}
               maxLength={100}
               minLength={2}
@@ -160,7 +158,6 @@ function UserRow({
           </td>
           <td>
             <input
-              aria-label={`Email for ${user.email}`}
               defaultValue={user.email}
               maxLength={254}
               name="email"
@@ -171,7 +168,6 @@ function UserRow({
           </td>
           <td>
             <input
-              aria-label={`Phone for ${user.email}`}
               defaultValue={user.phone}
               maxLength={20}
               minLength={8}
@@ -182,7 +178,6 @@ function UserRow({
           </td>
           <td>
             <input
-              aria-label={`Birthday for ${user.email}`}
               defaultValue={user.birthday.slice(0, 10)}
               name="birthday"
               type="date"
@@ -197,7 +192,6 @@ function UserRow({
           </td>
           <td>
             <select
-              aria-label={`Role for ${user.email}`}
               defaultValue={user.role}
               name="role"
               form={`edit-user-${user.id}`}
@@ -305,7 +299,7 @@ export default function UserManagement({
   return (
     <div className={styles.management}>
       <CreateUserForm />
-      <section aria-label="User directory" className={styles.directory}>
+      <section className={styles.directory}>
         <Pagination
           basePath="/admin/users"
           keyword={keyword}

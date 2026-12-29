@@ -34,7 +34,6 @@ export default function SearchBar({ variant = "hero" }: SearchBarProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // null = chưa chỉnh tay, tự lấy theo query params trên URL
   const [keywordInput, setKeywordInput] = useState<string | null>(null);
   const [selectedLocation, setSelectedLocation] = useState<LocationItem | null>(null);
   const [checkInInput, setCheckInInput] = useState<string | null>(null);
@@ -45,7 +44,6 @@ export default function SearchBar({ variant = "hero" }: SearchBarProps) {
     null
   );
 
-  // Giá trị đang có trên URL (nếu người dùng đang ở /rooms?maViTri=...)
   const urlMaViTri = searchParams.get("maViTri") || "";
   const urlCheckIn = searchParams.get("checkIn") || "";
   const urlCheckOut = searchParams.get("checkOut") || "";
@@ -215,7 +213,6 @@ export default function SearchBar({ variant = "hero" }: SearchBarProps) {
     </div>
   );
 
-  // Chế độ THU GỌN nằm trong Navbar (trang /rooms và các trang con)
   if (isNavbar) {
     const dateLabel =
       checkIn && checkOut
@@ -227,7 +224,6 @@ export default function SearchBar({ variant = "hero" }: SearchBarProps) {
     return (
       <div ref={containerRef} className="relative z-40 w-full">
         <div className="flex items-center rounded-full border border-gray-300 bg-white py-1.5 pl-4 pr-1.5 text-sm text-neutral-900 shadow-sm transition hover:shadow-md">
-          {/* Địa điểm */}
           <div className="relative flex min-w-0 flex-[1.4] items-center pr-2">
             <input
               type="text"
@@ -252,7 +248,6 @@ export default function SearchBar({ variant = "hero" }: SearchBarProps) {
                   setKeywordInput("");
                   setSelectedLocation(null);
                 }}
-                aria-label="Xóa địa điểm"
                 className="ml-1 flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gray-200 text-[10px] text-neutral-600 hover:bg-gray-300"
               >
                 ×
@@ -263,7 +258,6 @@ export default function SearchBar({ variant = "hero" }: SearchBarProps) {
 
           <div className="h-5 w-px shrink-0 bg-gray-300" />
 
-          {/* Ngày */}
           <div className="relative shrink-0 px-3">
             <button
               type="button"
@@ -303,7 +297,6 @@ export default function SearchBar({ variant = "hero" }: SearchBarProps) {
 
           <div className="h-5 w-px shrink-0 bg-gray-300" />
 
-          {/* Khách + nút tìm */}
           <div className="relative flex shrink-0 items-center gap-2 pl-3">
             <button
               type="button"
@@ -317,7 +310,6 @@ export default function SearchBar({ variant = "hero" }: SearchBarProps) {
             <button
               type="button"
               onClick={handleSearch}
-              aria-label="Tìm kiếm"
               className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#FF385C] text-white transition hover:bg-[#E31C5F]"
             >
               <svg
@@ -341,11 +333,9 @@ export default function SearchBar({ variant = "hero" }: SearchBarProps) {
     );
   }
 
-  // Chế độ ĐẦY ĐỦ trên HeroBanner ở trang chủ (/)
   return (
     <div ref={containerRef} className="relative z-30 mx-auto w-full max-w-4xl px-4">
       <div className="flex flex-col items-stretch rounded-3xl border border-gray-200 bg-white p-1.5 text-neutral-800 shadow-lg md:flex-row md:items-center md:rounded-full">
-        {/* 1. ĐỊA ĐIỂM */}
         <div
           onClick={() => setActiveDropdown("location")}
           className="relative flex flex-[1.5] cursor-pointer flex-col justify-center rounded-full px-6 py-2.5 transition hover:bg-gray-100"
@@ -378,7 +368,6 @@ export default function SearchBar({ variant = "hero" }: SearchBarProps) {
                   setKeywordInput("");
                   setSelectedLocation(null);
                 }}
-                aria-label="Xóa địa điểm"
                 className="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gray-200 text-xs text-neutral-600 hover:bg-gray-300"
               >
                 ×
@@ -390,7 +379,6 @@ export default function SearchBar({ variant = "hero" }: SearchBarProps) {
 
         <div className="hidden h-8 w-px bg-gray-200 md:block" />
 
-        {/* 2. NHẬN PHÒNG */}
         <div className="flex flex-1 flex-col justify-center rounded-full px-5 py-2.5 transition hover:bg-gray-100">
           <label htmlFor="check-in" className="cursor-pointer text-xs font-bold text-neutral-900">
             Nhận phòng
@@ -413,7 +401,6 @@ export default function SearchBar({ variant = "hero" }: SearchBarProps) {
 
         <div className="hidden h-8 w-px bg-gray-200 md:block" />
 
-        {/* 3. TRẢ PHÒNG */}
         <div className="flex flex-1 flex-col justify-center rounded-full px-5 py-2.5 transition hover:bg-gray-100">
           <label htmlFor="check-out" className="cursor-pointer text-xs font-bold text-neutral-900">
             Trả phòng
@@ -437,7 +424,6 @@ export default function SearchBar({ variant = "hero" }: SearchBarProps) {
 
         <div className="hidden h-8 w-px bg-gray-200 md:block" />
 
-        {/* 4. KHÁCH + NÚT TÌM KIẾM */}
         <div
           onClick={() => setActiveDropdown(activeDropdown === "guests" ? null : "guests")}
           className="relative flex flex-[1.1] cursor-pointer items-center justify-between gap-2 rounded-full py-1.5 pl-5 pr-1.5 transition hover:bg-gray-100"
@@ -455,7 +441,6 @@ export default function SearchBar({ variant = "hero" }: SearchBarProps) {
               e.stopPropagation();
               handleSearch();
             }}
-            aria-label="Tìm kiếm"
             className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#FF385C] text-white transition hover:bg-[#E31C5F]"
           >
             <svg

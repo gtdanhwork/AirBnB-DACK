@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   calculateBookingPrice,
   createBooking,
@@ -31,29 +32,28 @@ function addDays(dateStr: string, days: number): string {
   return formatIsoDate(base);
 }
 
-function readStoredUser(): { id: number; token?: string } {
-  if (typeof window === "undefined") return { id: 0 };
+function readCurrentUser(): { id: number; token: string } | null {
+  if (typeof window === "undefined") return null;
 
-  const token =
-    window.localStorage.getItem("accessToken") ||
-    window.localStorage.getItem("token") ||
-    undefined;
+  const raw = window.localStorage.getItem("currentUser");
+  if (!raw) return null;
 
-  for (const key of ["user", "USER_LOGIN", "currentUser"]) {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) continue;
-    try {
-      const parsed = JSON.parse(raw);
-      const userObj = parsed?.user ?? parsed?.content?.user ?? parsed;
-      const id = Number(userObj?.id ?? 0) || 0;
-      const storedToken = parsed?.token ?? parsed?.content?.token ?? token;
-      if (id || storedToken) return { id, token: storedToken };
-    } catch {
-      // Ignore malformed storage entries
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return null;
     }
-  }
 
-  return { id: 0, token };
+    const userObj = parsed.user ?? parsed.content?.user ?? parsed;
+    const id = Number(userObj?.id ?? 0) || 0;
+    const rawToken = parsed.token ?? parsed.content?.token ?? userObj?.token;
+    const token = typeof rawToken === "string" ? rawToken.trim() : "";
+
+    if (!token) return null;
+    return { id, token };
+  } catch {
+    return null;
+  }
 }
 
 export default function BookingBox({
@@ -64,6 +64,7 @@ export default function BookingBox({
   initialCheckOut = "",
   initialGuests = 1,
 }: BookingBoxProps) {
+  const router = useRouter();
   const maxGuests = Math.max(1, room.khach || 1);
   const todayStr = useMemo(() => formatIsoDate(new Date()), []);
 
@@ -97,6 +98,12 @@ export default function BookingBox({
     setError("");
     setConfirmation(null);
 
+    const currentUser = readCurrentUser();
+    if (!currentUser) {
+      router.push("/login");
+      return;
+    }
+
     if (!checkIn || !checkOut) {
       setError("Vui lòng chọn ngày nhận phòng và trả phòng.");
       return;
@@ -110,7 +117,6 @@ export default function BookingBox({
       return;
     }
 
-    const { id: maNguoiDung, token } = readStoredUser();
     setSubmitting(true);
 
     try {
@@ -121,9 +127,9 @@ export default function BookingBox({
           ngayDen: new Date(`${checkIn}T00:00:00.000Z`).toISOString(),
           ngayDi: new Date(`${checkOut}T00:00:00.000Z`).toISOString(),
           soLuongKhach: guests,
-          maNguoiDung,
+          maNguoiDung: currentUser.id,
         },
-        token
+        currentUser.token
       );
       setConfirmation(result);
     } catch (err) {
@@ -135,10 +141,8 @@ export default function BookingBox({
 
   return (
     <aside
-      aria-label="Thông tin đặt phòng"
       className="rounded-2xl border border-gray-200 bg-white p-6 shadow-lg lg:sticky lg:top-24"
     >
-      {/* Giá + Đánh giá */}
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-neutral-900">
           <span className="text-2xl font-bold">${room.giaTien}</span>{" "}
@@ -146,7 +150,7 @@ export default function BookingBox({
         </p>
 
         <div className="flex items-center gap-1 text-sm">
-          <span className="text-[#FF385C]" aria-hidden="true">
+          <span className="text-[#FF385C]">
             ★
           </span>
           <span className="font-semibold text-neutral-900">
@@ -163,8 +167,7 @@ export default function BookingBox({
         </div>
       </div>
 
-      {/* Form đặt phòng */}
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
         <div className="overflow-hidden rounded-xl border border-gray-300">
           <div className="grid grid-cols-2 divide-x divide-gray-300 border-b border-gray-300">
             <label className="block p-3">
@@ -216,7 +219,6 @@ export default function BookingBox({
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                aria-label="Giảm số khách"
                 disabled={guests <= 1}
                 onClick={() => setGuests((g) => Math.max(1, g - 1))}
                 className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-gray-300 text-neutral-700 transition hover:border-neutral-900 disabled:cursor-not-allowed disabled:opacity-30"
@@ -226,7 +228,6 @@ export default function BookingBox({
               <span className="w-5 text-center text-sm font-semibold">{guests}</span>
               <button
                 type="button"
-                aria-label="Tăng số khách"
                 disabled={guests >= maxGuests}
                 onClick={() => setGuests((g) => Math.min(maxGuests, g + 1))}
                 className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-gray-300 text-neutral-700 transition hover:border-neutral-900 disabled:cursor-not-allowed disabled:opacity-30"
@@ -250,7 +251,6 @@ export default function BookingBox({
         Bạn vẫn chưa bị trừ tiền ngay lúc này
       </p>
 
-      {/* Bảng tính giá */}
       {price.nights > 0 && (
         <div className="mt-5 space-y-3 border-t border-gray-200 pt-5 text-sm text-neutral-700">
           <div className="flex items-center justify-between">
@@ -272,7 +272,6 @@ export default function BookingBox({
         </div>
       )}
 
-      {/* Trạng thái lỗi / thành công */}
       {error && (
         <div
           role="alert"

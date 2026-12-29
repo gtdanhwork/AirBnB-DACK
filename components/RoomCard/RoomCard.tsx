@@ -16,7 +16,7 @@ export default function RoomCard({
 }: RoomCardProps) {
   return (
     <article className={styles.card}>
-      <div aria-hidden="true" className={styles.imagePlaceholder} />
+      <div className={styles.imagePlaceholder} />
       <div className={styles.details}>
         <div>
           <h2 className={styles.title}>

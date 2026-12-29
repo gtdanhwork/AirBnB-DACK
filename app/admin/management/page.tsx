@@ -16,7 +16,7 @@ export default function AdminManagementPage({
       <h1>Management</h1>
       <p>Manage the locations, rooms, and bookings on the platform.</p>
       <div className={styles.grid}>
-        <Suspense fallback={<div aria-hidden="true" className={styles.loading} />}>
+        <Suspense fallback={<div className={styles.loading} />}>
           <LocationTab searchParams={searchParams} />
         </Suspense>
         <RoomManagerTab />

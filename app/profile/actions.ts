@@ -90,23 +90,24 @@ export async function uploadProfileAvatarAction(
   previousState: AvatarUploadState,
   formData: FormData,
 ): Promise<AvatarUploadState> {
+  const avatarUrl = previousState.avatarUrl;
   const file = formData.get("formFile");
 
   if (!(file instanceof File) || file.size === 0) {
     return {
-      ...previousState,
+      avatarUrl,
       error: "Choose an image file to upload.",
     };
   }
   if (!ALLOWED_AVATAR_TYPES.has(file.type)) {
     return {
-      ...previousState,
+      avatarUrl,
       error: "Choose a JPEG, PNG, WebP, or GIF image.",
     };
   }
   if (file.size > MAX_AVATAR_FILE_SIZE) {
     return {
-      ...previousState,
+      avatarUrl,
       error: "Profile pictures must be 4 MB or smaller.",
     };
   }
@@ -114,26 +115,26 @@ export async function uploadProfileAvatarAction(
   const session = await getSession();
   if (!session) {
     return {
-      ...previousState,
+      avatarUrl,
       error: "Your session has expired. Sign in again to update your picture.",
     };
   }
   if (!session.userId) {
     return {
-      ...previousState,
+      avatarUrl,
       error: "Your session is missing profile details. Sign in again.",
     };
   }
 
   try {
-    const avatarUrl = await uploadUserAvatar(file);
+    const uploadedAvatarUrl = await uploadUserAvatar(file);
     return {
-      avatarUrl,
+      avatarUrl: uploadedAvatarUrl,
       success: "Your profile picture has been updated.",
     };
   } catch (error) {
     return {
-      ...previousState,
+      avatarUrl,
       error: getActionError(error),
     };
   }

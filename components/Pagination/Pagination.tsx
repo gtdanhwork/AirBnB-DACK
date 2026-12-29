@@ -61,14 +61,14 @@ export default function Pagination<T>({
       </form>
 
       <div className={styles.navigation}>
-        <p aria-live="polite">{summary}</p>
-        <nav aria-label="Pagination">
+        <p>{summary}</p>
+        <nav>
           {page.pageIndex > 1 ? (
             <Link href={getPageUrl(page.pageIndex - 1)}>Previous</Link>
           ) : (
-            <span aria-disabled="true">Previous</span>
+            <span className={styles.disabled}>Previous</span>
           )}
-          <span aria-current="page">
+          <span className={styles.current}>
             {totalPages === null
               ? `Page ${page.pageIndex}`
               : `Page ${page.pageIndex} of ${totalPages}`}
@@ -76,7 +76,7 @@ export default function Pagination<T>({
           {page.hasNextPage ? (
             <Link href={getPageUrl(page.pageIndex + 1)}>Next</Link>
           ) : (
-            <span aria-disabled="true">Next</span>
+            <span className={styles.disabled}>Next</span>
           )}
         </nav>
       </div>

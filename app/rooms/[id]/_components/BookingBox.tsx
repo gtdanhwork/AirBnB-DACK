@@ -141,10 +141,8 @@ export default function BookingBox({
 
   return (
     <aside
-      aria-label="Thông tin đặt phòng"
       className="rounded-2xl border border-gray-200 bg-white p-6 shadow-lg lg:sticky lg:top-24"
     >
-      {/* Giá + Đánh giá */}
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-neutral-900">
           <span className="text-2xl font-bold">${room.giaTien}</span>{" "}
@@ -152,7 +150,7 @@ export default function BookingBox({
         </p>
 
         <div className="flex items-center gap-1 text-sm">
-          <span className="text-[#FF385C]" aria-hidden="true">
+          <span className="text-[#FF385C]">
             ★
           </span>
           <span className="font-semibold text-neutral-900">
@@ -169,7 +167,6 @@ export default function BookingBox({
         </div>
       </div>
 
-      {/* Form đặt phòng */}
       <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
         <div className="overflow-hidden rounded-xl border border-gray-300">
           <div className="grid grid-cols-2 divide-x divide-gray-300 border-b border-gray-300">
@@ -222,7 +219,6 @@ export default function BookingBox({
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                aria-label="Giảm số khách"
                 disabled={guests <= 1}
                 onClick={() => setGuests((g) => Math.max(1, g - 1))}
                 className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-gray-300 text-neutral-700 transition hover:border-neutral-900 disabled:cursor-not-allowed disabled:opacity-30"
@@ -232,7 +228,6 @@ export default function BookingBox({
               <span className="w-5 text-center text-sm font-semibold">{guests}</span>
               <button
                 type="button"
-                aria-label="Tăng số khách"
                 disabled={guests >= maxGuests}
                 onClick={() => setGuests((g) => Math.min(maxGuests, g + 1))}
                 className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-gray-300 text-neutral-700 transition hover:border-neutral-900 disabled:cursor-not-allowed disabled:opacity-30"
@@ -256,7 +251,6 @@ export default function BookingBox({
         Bạn vẫn chưa bị trừ tiền ngay lúc này
       </p>
 
-      {/* Bảng tính giá */}
       {price.nights > 0 && (
         <div className="mt-5 space-y-3 border-t border-gray-200 pt-5 text-sm text-neutral-700">
           <div className="flex items-center justify-between">
@@ -278,7 +272,6 @@ export default function BookingBox({
         </div>
       )}
 
-      {/* Trạng thái lỗi / thành công */}
       {error && (
         <div
           role="alert"

@@ -36,11 +36,10 @@ export class ApiError extends Error {
       content && message && content !== message
         ? `${message} (${content})`
         : content || message;
-    const detail = reason ? `: ${reason}` : "";
     const statusText = response.statusText || "Request failed";
 
     return new ApiError(
-      `API request failed (${response.status} ${statusText})${detail}`,
+      reason || `API request failed (${response.status} ${statusText})`,
       response.status,
       response.statusText,
       url,

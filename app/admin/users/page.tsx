@@ -13,7 +13,7 @@ export default function AdminUsersPage({
   searchParams: AdminSearchParams;
 }) {
   return (
-    <Suspense fallback={<div aria-hidden="true" className={styles.loading} />}>
+    <Suspense fallback={<div className={styles.loading} />}>
       <AdminUsersContent searchParams={searchParams} />
     </Suspense>
   );

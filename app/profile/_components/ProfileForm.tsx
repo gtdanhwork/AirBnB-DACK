@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { UserPersonalInfo } from "@/types/dto";
 import {
@@ -28,8 +28,28 @@ export default function ProfileForm({
     { avatarUrl: profile.avatar ?? "" } satisfies AvatarUploadState,
   );
   const [fields, setFields] = useState(profile);
+  const [dismissedAvatarState, setDismissedAvatarState] =
+    useState<AvatarUploadState | null>(null);
+  const [dismissedProfileState, setDismissedProfileState] =
+    useState<ProfileFormState | null>(null);
+  const activeRef = useRef(true);
   const initial = fields.name.trim().charAt(0).toUpperCase() || "?";
   const avatarUrl = avatarState.avatarUrl || profile.avatar;
+  const showAvatarNotice = avatarState !== dismissedAvatarState;
+  const showProfileNotice = state !== dismissedProfileState;
+
+  useEffect(() => {
+    activeRef.current = true;
+    return () => {
+      activeRef.current = false;
+      queueMicrotask(() => {
+        if (!activeRef.current) {
+          setDismissedAvatarState(avatarState);
+          setDismissedProfileState(state);
+        }
+      });
+    };
+  }, [avatarState, state]);
 
   useEffect(() => {
     if (!avatarState.success && !state.success) {
@@ -50,12 +70,11 @@ export default function ProfileForm({
       window.localStorage.setItem("currentUser", JSON.stringify(updated));
       window.dispatchEvent(new Event("currentUserChange"));
     } catch {
-      // Ignore malformed storage entries
     }
   }, [avatarState.success, avatarUrl, state.success, state.profile.name, state.profile.email]);
 
   return (
-    <section aria-labelledby="personal-info-title" className={styles.card}>
+    <section className={styles.card}>
       <div className={styles.identity}>
         <div className={styles.avatar}>
           {avatarUrl ? (
@@ -84,6 +103,7 @@ export default function ProfileForm({
             <input
               accept=".jpg,.jpeg,.png,.webp,.gif"
               name="formFile"
+              onChange={() => setDismissedAvatarState(avatarState)}
               required
               type="file"
             />
@@ -95,12 +115,12 @@ export default function ProfileForm({
         <p className={styles.fieldHint}>
           JPEG, PNG, WebP, or GIF. Maximum file size: 1 MB.
         </p>
-        {avatarState.error && (
+        {showAvatarNotice && avatarState.error && (
           <p className={styles.error} role="alert">
             {avatarState.error}
           </p>
         )}
-        {avatarState.success && (
+        {showAvatarNotice && avatarState.success && (
           <p className={styles.success} role="status">
             {avatarState.success}
           </p>
@@ -159,12 +179,12 @@ export default function ProfileForm({
           />
         </label>
 
-        {state.error && (
+        {showProfileNotice && state.error && (
           <p className={styles.error} role="alert">
             {state.error}
           </p>
         )}
-        {state.success && (
+        {showProfileNotice && state.success && (
           <p className={styles.success} role="status">
             {state.success}
           </p>

@@ -24,7 +24,6 @@ export default function LoginForm() {
       window.localStorage.setItem("currentUser", JSON.stringify(state.user));
       window.dispatchEvent(new Event("currentUserChange"));
     } catch {
-      // Ignore storage quota or private-mode restrictions
     }
 
     router.push("/");

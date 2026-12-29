@@ -40,7 +40,6 @@ export default function LiveAnywhere() {
             <div key={item.id} className="group">
               <div className="aspect-square w-full overflow-hidden rounded-xl bg-gray-200">
                 {item.image ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src={item.image}
                     alt={item.title}

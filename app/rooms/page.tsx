@@ -9,12 +9,15 @@ interface RoomsPageProps {
     checkIn?: string;
     checkOut?: string;
     guests?: string;
+    page?: string;
   }>;
 }
 
 async function RoomsContent({ searchParams }: RoomsPageProps) {
-  const { maViTri, checkIn, checkOut, guests } = await searchParams;
+  const { maViTri, checkIn, checkOut, guests, page } = await searchParams;
   const guestCount = guests ? Number(guests) || 0 : 0;
+  const parsedPage = Number.parseInt(page ?? "1", 10);
+  const initialPage = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
   let rooms: RoomItem[] = [];
   let locationTitle = maViTri ? "khu vực bản đồ đã chọn" : "Tất cả chỗ ở";
@@ -50,11 +53,13 @@ async function RoomsContent({ searchParams }: RoomsPageProps) {
   return (
     <main>
       <RoomsView
+        key={maViTri ?? "all"}
         rooms={rooms}
         locationTitle={locationTitle}
         checkIn={checkIn}
         checkOut={checkOut}
         guests={guestCount}
+        initialPage={initialPage}
         hasError={hasError}
       />
     </main>

@@ -2,8 +2,13 @@
 
 import { redirect } from "next/navigation";
 import type { DangNhapView, ThongTinNguoiDung } from "@/types/dto";
-import { ApiError, apiClient, logout, persistToken } from "@/services/api";
-import type { AuthActionState, CurrentUser } from "./auth.types";
+import {
+  apiClient,
+  getUserFacingApiError,
+  logout,
+  persistToken,
+} from "@/services/api";
+import type { AuthActionState } from "./auth.types";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 6;
@@ -19,17 +24,6 @@ function getField(
   }
 
   return trim ? value.trim() : value;
-}
-
-function getApiErrorState(error: unknown): AuthActionState {
-  if (error instanceof ApiError) {
-    return { error: error.message };
-  }
-  if (error instanceof TypeError) {
-    return { error: "Unable to connect to the authentication service. Try again." };
-  }
-
-  throw error;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -167,7 +161,12 @@ export async function registerAction(
       body,
     );
   } catch (error) {
-    return getApiErrorState(error);
+    return {
+      error: getUserFacingApiError(error, {
+        fallback: "Không thể tạo tài khoản lúc này. Vui lòng thử lại.",
+        badRequest: "Không thể tạo tài khoản với thông tin này. Email có thể đã được sử dụng.",
+      }),
+    };
   }
 
   return { success: "Your account is ready. Sign in to continue." };
@@ -196,7 +195,13 @@ export async function loginAction(
       credentials,
     );
   } catch (error) {
-    return getApiErrorState(error);
+    return {
+      error: getUserFacingApiError(error, {
+        fallback: "Không thể đăng nhập lúc này. Vui lòng thử lại.",
+        badRequest: "Email hoặc mật khẩu không đúng.",
+        unauthorized: "Email hoặc mật khẩu không đúng.",
+      }),
+    };
   }
 
   const token = getJwtToken(response);

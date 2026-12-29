@@ -7,6 +7,7 @@ export type {
   ApiResponseInterceptor,
 } from "./api-client";
 export { ApiError } from "./api-error";
+export { getUserFacingApiError } from "./user-facing-error";
 export { getUserBookingHistory } from "./bookings";
 export {
   createLocation,
